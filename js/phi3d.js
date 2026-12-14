@@ -102,7 +102,7 @@ scene.add(dust);
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.55, 0.35, 0.55);
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.3, 0.35, 0.6);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
@@ -132,9 +132,13 @@ function frame() {
   spin += velocity;
   phi.rotation.y = spin;
   phi.rotation.x += (tiltX - phi.rotation.x) * 0.05;
-  phi.position.y = Math.sin(t * 0.6) * 0.04;
+  // Breathing: one slow cycle (~6 s). Inhale = light grows and the sign rises a few mm,
+  // exhale = light dims and the sign settles down.
+  const breath = 0.5 - 0.5 * Math.cos(t * Math.PI * 2 / 6.2);
+  phi.position.y = -0.06 + 0.12 * breath;
+  gold.emissiveIntensity = 0.08 + 0.2 * breath;
+  bloom.strength = 0.18 + 0.27 * breath;
   dust.rotation.y = -t * 0.02;
-  gold.emissiveIntensity = 0.28 + 0.08 * Math.sin(t * 1.1);
   composer.render();
   if (!still) requestAnimationFrame(frame);
 }
