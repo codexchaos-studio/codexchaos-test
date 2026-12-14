@@ -9,10 +9,11 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 const host = document.getElementById('phi3d');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setClearColor(0x050403, 1);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.1;
+renderer.toneMappingExposure = 1.0;
 host.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -20,11 +21,11 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
 const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
-camera.position.set(0, 0, 9.2);
+camera.position.set(0, 0, 6.4);
 
 const gold = new THREE.MeshStandardMaterial({
   color: 0xe8b84a, metalness: 1, roughness: 0.28,
-  emissive: 0x6a4108, emissiveIntensity: 0.55
+  emissive: 0x5a3606, emissiveIntensity: 0.3
 });
 
 // Geometry follows the 2D logo (generator_logo_A2.py), 1 unit = 1000 px at 4096.
@@ -75,7 +76,7 @@ function stemOutline(z) {
   p.push(new THREE.Vector3(-BW, TOP - BH, z));
   return p;
 }
-for (const z of [-0.05, 0.05]) {
+for (const z of [0]) {
   const pts = stemOutline(z);
   // straight segments: one tube per edge so corners stay crisp
   for (let i = 0; i < pts.length; i++) {
@@ -95,13 +96,13 @@ for (let i = 0; i < N; i++) {
 }
 dustGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
 const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
-  color: 0xf2c766, size: 0.018, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending
+  color: 0xf2c766, size: 0.014, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending
 }));
 scene.add(dust);
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.9, 0.55, 0.15);
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.55, 0.35, 0.55);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
@@ -133,7 +134,7 @@ function frame() {
   phi.rotation.x += (tiltX - phi.rotation.x) * 0.05;
   phi.position.y = Math.sin(t * 0.6) * 0.04;
   dust.rotation.y = -t * 0.02;
-  gold.emissiveIntensity = 0.5 + 0.12 * Math.sin(t * 1.1);
+  gold.emissiveIntensity = 0.28 + 0.08 * Math.sin(t * 1.1);
   composer.render();
   if (!still) requestAnimationFrame(frame);
 }

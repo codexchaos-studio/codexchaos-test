@@ -45,7 +45,9 @@
     cursor: grab; touch-action: pan-y;
   }
   .phi3d:active { cursor: grabbing; }
-  .phi3d canvas { position: static; width: 100% !important; height: 100% !important; }
+  .phi3d canvas { position: static; width: 100% !important; height: 100% !important; 
+    -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent 100%);
+            mask-image: radial-gradient(closest-side, #000 70%, transparent 100%); }
   .webgl .phi3d .phi { display: none; }
   h1 {
     margin-top: .4rem;
@@ -80,7 +82,7 @@
   <div id="phi3d" class="phi3d" role="img" aria-label="CODExCHAOS logo: golden Phi, slowly turning">
     <div class="phi"></div>
   </div>
-  <h1>CODE<span>x</span>CHAOS</h1>
+  <h1 translate="no">CODE<span>x</span>CHAOS</h1>
   <p class="tag">Immersive installations · Light · Performance</p>
   <p class="status">Website under construction<small>New site coming soon</small></p>
   <a class="mail" href="mailto:studio@codexchaos.com">studio@codexchaos.com</a>
