@@ -39,8 +39,16 @@
     mix-blend-mode: screen;
     animation: glow 6s ease-in-out infinite;
   }
+  .phi3d {
+    width: min(86vw, 440px); height: min(52vh, 460px);
+    display: flex; align-items: center; justify-content: center;
+    cursor: grab; touch-action: pan-y;
+  }
+  .phi3d:active { cursor: grabbing; }
+  .phi3d canvas { position: static; width: 100% !important; height: 100% !important; }
+  .webgl .phi3d .phi { display: none; }
   h1 {
-    margin-top: 1.6rem;
+    margin-top: .4rem;
     font-weight: 300; letter-spacing: .42em;
     font-size: clamp(1.4rem, 4.2vw, 2.4rem);
     color: var(--gold);
@@ -69,7 +77,9 @@
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
 <main>
-  <div class="phi" role="img" aria-label="CODExCHAOS logo: golden Phi"></div>
+  <div id="phi3d" class="phi3d" role="img" aria-label="CODExCHAOS logo: golden Phi, slowly turning">
+    <div class="phi"></div>
+  </div>
   <h1>CODE<span>x</span>CHAOS</h1>
   <p class="tag">Immersive installations · Light · Performance</p>
   <p class="status">Website under construction<small>New site coming soon</small></p>
@@ -77,6 +87,13 @@
 </main>
 <div style="position:fixed;top:12px;left:12px;z-index:2;font:600 11px/1 sans-serif;letter-spacing:.2em;color:#050403;background:#e8b84a;padding:6px 10px;border-radius:3px">TEST</div>
 <footer>MARTA BASANDOWSKA · LILITH DI</footer>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="js/phi3d.js"></script>
 <script>
   // Slowly drifting golden specks of light
   const c = document.getElementById('sky'), x = c.getContext('2d');
