@@ -59,21 +59,20 @@ for (const side of [-1, 1]) {
 const SW = 0.075, TOP = 1.18, BW = 0.26, BH = 0.095, BR = 0.13;
 function stemOutline(z) {
   const p = [];
-  const arc = (cx, cy, sx, sy) => {          // concave bracket between serif and stem
+  const v = (x, y) => p.push(new THREE.Vector3(x, y, z));
+  const arc = (cx, cy, a0, a1) => {          // concave bracket between serif and stem
     for (let i = 0; i <= 8; i++) {
-      const a = (i / 8) * Math.PI / 2;
-      p.push(new THREE.Vector3(cx - sx * BR * Math.cos(a), cy - sy * BR * Math.sin(a), z));
+      const a = (a0 + (a1 - a0) * i / 8) * Math.PI / 180;
+      v(cx + BR * Math.cos(a), cy + BR * Math.sin(a));
     }
   };
-  p.push(new THREE.Vector3(-BW, TOP, z), new THREE.Vector3(BW, TOP, z), new THREE.Vector3(BW, TOP - BH, z));
-  arc(SW + BR, TOP - BH - BR, -1, -1);
-  p.push(new THREE.Vector3(SW, -TOP + BH + BR, z));
-  arc(SW + BR, -TOP + BH + BR, -1, 1);
-  p.push(new THREE.Vector3(BW, -TOP + BH, z), new THREE.Vector3(BW, -TOP, z), new THREE.Vector3(-BW, -TOP, z), new THREE.Vector3(-BW, -TOP + BH, z));
-  arc(-SW - BR, -TOP + BH + BR, 1, 1);
-  p.push(new THREE.Vector3(-SW, TOP - BH - BR, z));
-  arc(-SW - BR, TOP - BH - BR, 1, -1);
-  p.push(new THREE.Vector3(-BW, TOP - BH, z));
+  v(-BW, TOP); v(BW, TOP); v(BW, TOP - BH);
+  arc(SW + BR, TOP - BH - BR, 90, 180);
+  arc(SW + BR, -TOP + BH + BR, 180, 270);
+  v(BW, -TOP + BH); v(BW, -TOP); v(-BW, -TOP); v(-BW, -TOP + BH);
+  arc(-SW - BR, -TOP + BH + BR, 270, 360);
+  arc(-SW - BR, TOP - BH - BR, 0, 90);
+  v(-BW, TOP - BH);
   return p;
 }
 for (const z of [0]) {
@@ -81,6 +80,7 @@ for (const z of [0]) {
   // straight segments: one tube per edge so corners stay crisp
   for (let i = 0; i < pts.length; i++) {
     const a = pts[i], b = pts[(i + 1) % pts.length];
+    if (a.distanceTo(b) < 1e-6) continue;
     const path = new THREE.LineCurve3(a, b);
     phi.add(new THREE.Mesh(new THREE.TubeGeometry(path, 1, R, 8, false), gold));
   }
