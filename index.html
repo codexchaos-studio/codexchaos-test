@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>[TEST] CODExCHAOS · Website under construction</title>
+<title>[TEST] CODExCHAOS · Page under construction</title>
 <meta name="description" content="CODExCHAOS: immersive installations, light and string art by Marta Basandowska (Lilith Di). New website coming soon.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#000000">
@@ -14,13 +14,18 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="phi.jpg">
 <style>
-  :root { --gold: #e8b84a; --gold-soft: #b8913c; --bg: #000; }
+  @font-face { font-family: "Commissioner"; font-weight: 100 900; font-display: swap;
+    src: url(fonts/commissioner-latin.woff2) format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+2215; }
+  @font-face { font-family: "Commissioner"; font-weight: 100 900; font-display: swap;
+    src: url(fonts/commissioner-greek.woff2) format("woff2");
+    unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
+  :root { --gold: #e8b84a; --muted: #9a907c; --text: #e9e2d0; --bg: #000; --caps: .32em; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body {
-    background: var(--bg);
-    color: #e9e2d0;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--text);
+    font-family: "Commissioner", "Helvetica Neue", Arial, sans-serif; font-weight: 300;
     display: flex; align-items: center; justify-content: center;
     overflow: hidden;
   }
@@ -29,11 +34,20 @@
   main {
     position: relative; z-index: 1;
     display: flex; flex-direction: column; align-items: center;
-    text-align: center; padding: 2rem;
+    text-align: center; padding: 1.5rem;
     animation: fade 2.4s ease-out both;
   }
+  /* name: the x sits in its own centre column, on the same axis as the Phi stem */
+  h1 {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; width: 100%;
+    font-weight: 300; font-size: clamp(1.5rem, 5vw, 2.5rem); letter-spacing: .4em;
+    color: var(--gold); line-height: 1;
+  }
+  h1 .l { text-align: right; margin-right: -.4em; }
+  h1 .x { font-weight: 600; letter-spacing: 0; padding: 0 .4em; }
+  h1 .r { text-align: left; }
   .phi {
-    width: min(42vw, 260px); aspect-ratio: 560 / 700;
+    width: min(42vw, 240px); aspect-ratio: 560 / 700;
     background: url(phi.jpg) center / contain no-repeat;
     -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%);
             mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%);
@@ -41,34 +55,21 @@
     animation: glow 6s ease-in-out infinite;
   }
   .phi3d {
-    width: min(86vw, 440px); height: min(52vh, 460px);
+    width: min(86vw, 420px); height: min(44vh, 400px);
     display: flex; align-items: center; justify-content: center;
-    cursor: grab; touch-action: pan-y;
+    margin: 1.2rem 0 1rem; cursor: grab; touch-action: pan-y;
   }
   .phi3d:active { cursor: grabbing; }
   .webgl .phi3d .phi { display: none; }
-  h1 {
-    margin-top: .4rem;
-    font-weight: 300; letter-spacing: .42em;
-    font-size: clamp(1.4rem, 4.2vw, 2.4rem);
-    color: var(--gold);
-    padding-left: .42em;
-  }
-  h1 span { font-weight: 600; }
-  .tag {
-    margin-top: .8rem; font-size: .78rem; letter-spacing: .3em; text-transform: uppercase;
-    color: #9a907c;
-  }
-  .status {
-    margin-top: 2.6rem; font-size: clamp(1rem, 2.4vw, 1.2rem); letter-spacing: .08em; color: #e9e2d0;
-  }
-  .status small { display: block; margin-top: .4rem; font-size: .85rem; color: #9a907c; letter-spacing: .05em; }
+  .tag, .sig { text-wrap: balance; font-size: .78rem; letter-spacing: var(--caps); text-transform: uppercase; color: var(--muted); padding-left: var(--caps); }
+  .status { margin-top: 2.4rem; font-size: clamp(1rem, 2.4vw, 1.15rem); letter-spacing: .08em; }
   a.mail {
-    margin-top: 2rem; color: var(--gold); text-decoration: none; letter-spacing: .12em; font-size: .9rem;
+    margin-top: 1.6rem; color: var(--gold); text-decoration: none; font-size: .92rem; font-weight: 400; letter-spacing: .1em;
     border-bottom: 1px solid rgba(232,184,74,.35); padding-bottom: .2rem; transition: border-color .3s;
   }
   a.mail:hover { border-color: var(--gold); }
-  footer { position: fixed; bottom: 1.2rem; z-index: 1; font-size: .7rem; letter-spacing: .2em; color: #5f574a; }
+  .sig { margin-top: .9rem; font-size: .7rem; }
+  @media (max-width: 480px) { :root { --caps: .2em; } .tag { font-size: .7rem; line-height: 1.7; } }
   @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @keyframes glow { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.25); } }
   @media (prefers-reduced-motion: reduce) { main, .phi { animation: none; } }
@@ -78,23 +79,23 @@
 <canvas id="stage" aria-hidden="true"></canvas>
 <canvas id="sky" aria-hidden="true"></canvas>
 <main>
+  <h1 translate="no" aria-label="CODExCHAOS"><span class="l">CΘDE</span><span class="x">x</span><span class="r">CHAΦS</span></h1>
   <div id="phi3d" class="phi3d" role="img" aria-label="CODExCHAOS logo: golden Phi, slowly turning">
     <div class="phi"></div>
   </div>
-  <h1 translate="no" aria-label="CODExCHAOS">CΘDE<span>x</span>CHAΦS</h1>
-  <p class="tag" translate="no">Immersive installations · Light · String art</p>
-  <p class="status">Website under construction<small>New site coming soon</small></p>
+  <p class="tag" translate="no">Immersive installations&nbsp;· Light&nbsp;· String art</p>
+  <p class="status">Page under construction</p>
   <a class="mail" href="mailto:studio@codexchaos.com">studio@codexchaos.com</a>
+  <p class="sig" translate="no">Marta Basandowska&nbsp;· Lilith Di</p>
 </main>
 <div style="position:fixed;top:12px;left:12px;z-index:2;font:600 11px/1 sans-serif;letter-spacing:.2em;color:#050403;background:#e8b84a;padding:6px 10px;border-radius:3px">TEST</div>
-<footer>MARTA BASANDOWSKA · LILITH DI</footer>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="js/phi3d.js?v=5"></script>
+<script type="module" src="js/phi3d.js?v=6"></script>
 <script>
   // Front layer: a few larger specks of light that drift past the viewer, over the text
   const c = document.getElementById('sky'), x = c.getContext('2d');
@@ -102,7 +103,7 @@
   let w, h, dots = [];
   const spawn = (d, far) => {
     d.x = (Math.random() - .5) * 2; d.y = (Math.random() - .5) * 2;
-    d.z = far ? 1 : Math.random(); d.s = .0012 + Math.random() * .0018;
+    d.z = far ? 1 : Math.random(); d.s = .0005 + Math.pow(Math.random(), 2) * .0065;   // most drift slowly, some rush past
     return d;
   };
   function size() {
