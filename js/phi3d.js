@@ -84,6 +84,8 @@ function dotTexture() {
 }
 const N = 1400, NEAR = 6, FAR = -40;
 const pos = new Float32Array(N * 3);
+// each speck has its own speed: most drift slowly, a few rush past (units per second)
+const speed = Float32Array.from({ length: N }, () => 0.35 + Math.pow(Math.random(), 2.4) * 3.6);
 const spawn = (i, z) => pos.set([(Math.random() - 0.5) * 34, (Math.random() - 0.5) * 22, z], i * 3);
 for (let i = 0; i < N; i++) spawn(i, FAR + Math.random() * (NEAR - FAR));
 const fieldGeo = new THREE.BufferGeometry();
@@ -145,7 +147,7 @@ function frame() {
   // fly slowly through the specks
   for (let i = 0; i < N; i++) {
     const k = i * 3 + 2;
-    pos[k] += 0.9 * dt;
+    pos[k] += speed[i] * dt;
     if (pos[k] > NEAR) spawn(i, FAR);
   }
   fieldGeo.attributes.position.needsUpdate = true;
