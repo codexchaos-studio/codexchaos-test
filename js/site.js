@@ -1,27 +1,16 @@
-import { WORKS, PLACES, T } from './content.js?v=3';
+import { WORKS, PLACES, T } from './content.js?v=4';
 const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 let lang = 'en'; try { lang = localStorage.getItem('lang') === 'pl' ? 'pl' : 'en'; } catch {}
 const thumb = p => Object.assign(el('img'), { src: `photos/${p.f}-s.webp`, alt: '', width: 72, height: 54 });
 let level = 'world', stage = null, open = -1;
 
-// ---------- the list (grouped by place) and the labels on the map
-const list = $('#list'), labels = $('#labels'), marks = [], groups = [];
-function row(w, i) {
-  const b = el('button', 'row'), txt = el('span', 'txt');
-  txt.append(el('span', 'name'), el('span', 'place')); b.append(w.photos[0] ? thumb(w.photos[0]) : el('span', 'none'), txt);
-  b.onclick = () => show(i); hover(b, w.p); w.row = b; return b;
-}
+// ---------- the list (one round picture per place) and the labels on the map
+const list = $('#list'), labels = $('#labels'), marks = [];
 for (const [id, place] of Object.entries(PLACES)) {
-  const mine = WORKS.map((w, i) => [w, i]).filter(([w]) => w.p === id), li = el('li'), lead = mine.find(([w]) => w.photos[0])[0];
-  if (mine.length === 1) li.append(row(...mine[0]));
-  else {                                                       // several works in one city open as a group
-    const d = el('details'), s = el('summary', 'row'), txt = el('span', 'txt'), ul = el('ul');
-    d.name = 'place'; txt.append(el('span', 'name'), el('span', 'place')); s.append(thumb(lead.photos[0]), txt); hover(s, id);
-    for (const m of mine) { const x = el('li'); x.append(row(...m)); ul.append(x); }
-    d.append(s, ul); li.append(d); groups.push({ d, s, place, n: mine.length }); place.group = d;
-  }
-  list.append(li);
+  const mine = WORKS.map((w, i) => [w, i]).filter(([w]) => w.p === id), lead = mine.find(([w]) => w.photos[0])[0];
+  const b = el('button', 'row'), li = el('li'); b.append(thumb(lead.photos[0]), el('span', 'name'));
+  b.onclick = () => show(mine[0][1]); hover(b, id); place.row = b; li.append(b); list.append(li);
   const m = el('button', 'mark'); m.append(el('span')); m.onclick = () => show(mine[0][1]); hover(m, id); m.tabIndex = -1;
   m.dataset.side = place.side; if (mine.length === 1 && place.pl_) m.classList.add('minor'); labels.append(m);
   marks.push({ e: m, at: place.at, level: place.pl_ ? 'poland' : 'world', place, n: mine.length });
@@ -42,8 +31,7 @@ function speak(l) {
   lang = l; const t = T[l]; document.documentElement.lang = l;
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t[e.dataset.t]; });
   document.querySelectorAll('[data-label]').forEach(e => e.setAttribute('aria-label', t[e.dataset.label]));
-  WORKS.forEach(w => { const c = w.row.lastChild.children; c[0].textContent = w[l].name; c[1].textContent = w[l].place; });
-  groups.forEach(g => { const c = g.s.lastChild.children; c[0].textContent = g.place[l]; c[1].textContent = t.count(g.n); });
+  Object.values(PLACES).forEach(p => { p.row.lastChild.textContent = p[l]; });
   marks.forEach(m => { const s = m.e.firstChild; s.textContent = m.place ? m.place[l] : t.poland; if (m.n > 1) s.append(' ', el('small', '', String(m.n))); });
   const b = $('#lang'); b.textContent = l === 'en' ? 'PL' : 'EN'; b.lang = l === 'en' ? 'pl' : 'en';
   b.setAttribute('aria-label', l === 'en' ? 'Polski' : 'English');
@@ -91,7 +79,7 @@ function show(i) {
   clearTimeout(timer);
   timer = setTimeout(() => { fill(i); if (!box.open) { box.showModal(); mark(); } }, first && stage && !still ? 850 : 0);
 }
-box.addEventListener('close', () => { const w = WORKS[open]; open = -1; stage?.light(''); go(home(w.p)); if (PLACES[w.p].group) PLACES[w.p].group.open = true; history.replaceState(null, '', '#works'); w.row.focus({ preventScroll: true }); });
+box.addEventListener('close', () => { const w = WORKS[open]; open = -1; stage?.light(''); go(home(w.p)); history.replaceState(null, '', '#works'); PLACES[w.p].row.focus({ preventScroll: true }); });
 $('#close').onclick = () => box.close();
 const turn = d => show((open + d + WORKS.length) % WORKS.length);
 $('#prev').onclick = () => turn(-1); $('#next').onclick = () => turn(1);
@@ -109,7 +97,7 @@ $('#copy').onclick = async e => {
 
 speak(lang); go('world');
 try {
-  const { start } = await import('./threads.js?v=2');
+  const { start } = await import('./threads.js?v=3');
   stage = start({ canvas: $('#stage'), phiSlot: $('#phi'), mapSlot: $('#map'), about: $('#about') });
   document.documentElement.classList.add('webgl');
   stage.onFrame = ({ ready, project }) => {

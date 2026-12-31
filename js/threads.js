@@ -1,7 +1,7 @@
 // One set of threads, four states: chaos -> Phi -> map of works -> chaos again.
 import * as THREE from './vendor/three.module.min.js';
 import { LAND, POLAND } from './geo.js';
-import { WORKS, PLACES } from './content.js?v=3';
+import { WORKS, PLACES } from './content.js?v=4';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
