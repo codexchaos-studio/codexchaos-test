@@ -1,7 +1,7 @@
 // One set of threads, four states: chaos -> Phi -> map of works -> chaos again.
 import * as THREE from './vendor/three.module.min.js';
 import { LAND, POLAND } from './geo.js';
-import { WORKS, PLACES } from './content.js?v=7';
+import { WORKS, PLACES } from './content.js?v=8';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -10,7 +10,8 @@ const TAU = Math.PI * 2, clamp = THREE.MathUtils.clamp, ease = t => t * t * (3 -
 const GDANSK = [18.65, 54.35], K = 3.2 / 180;                 // map units per degree
 const onMap = ([lon, lat], z = 0) => V(lon * K, lat * K, z);
 // view presets: centre of the picture and zoom
-const VIEWS = { world: { c: [12, 22], zoom: 1 }, poland: { c: [19.2, 52.5], zoom: 12.5 } };
+const TILT = .86;                                             // the map lies back, the Phi floats above it
+const VIEWS = { world: { c: [12, 22], zoom: 1 }, poland: { c: [19.2, 52.3], zoom: 12.5 } };
 
 export function start({ canvas, phiSlot, mapSlot, works, about }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -51,10 +52,10 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     toForm: { value: 0 }, toMap: { value: 0 }, toChaos: { value: 0 }, time: { value: 0 }, breath: { value: 0 },
     formM: { value: new THREE.Matrix4() }, mapM: { value: new THREE.Matrix4() }, hot: { value: -1 }, alpha: { value: 1 }, hub: { value: new THREE.Vector3() }, line: { value: new THREE.Color(0x3f7bff) },
   };
-  const threads = new THREE.LineSegments(geo, new THREE.ShaderMaterial({
-    uniforms: u, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
+  const strand = (x, y) => new THREE.LineSegments(geo, new THREE.ShaderMaterial({
+    uniforms: { ...u, nudge: { value: new THREE.Vector2(x, y) } }, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `attribute vec3 form; attribute vec2 at; attribute float seed, dest, along, bow;
-      uniform float toForm, toMap, toChaos, time, breath, hot; uniform vec3 hub, line; uniform mat4 formM, mapM; varying float a; varying vec3 col;
+      uniform float toForm, toMap, toChaos, time, breath, hot; uniform vec3 hub, line; uniform vec2 nudge; uniform mat4 formM, mapM; varying float a; varying vec3 col;
       float st(float t){ return smoothstep(0., 1., clamp(t * 1.7 - seed * .7, 0., 1.)); }
       void main(){
         float f = st(toForm), m = st(toMap), c = st(toChaos), q = time * .05;
@@ -62,7 +63,7 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
         vec3 end = (mapM * vec4(at, 0., 1.)).xyz, d = end - hub;
         vec3 way = mix(hub, end, along) + vec3(-d.y, d.x, 0.) * bow * sin(3.14159 * along);
         vec3 p = mix(mix(mix(w, (formM * vec4(form, 1.)).xyz, f), way, m), w, c);
-        vec4 v = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * v;
+        vec4 v = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * v; gl_Position.xy += nudge * gl_Position.w;
         float loose = max((1. - f) * (1. - m), c);
         a = mix(.2 + .1 * breath, .15 + .33 * seed, loose);
         a = mix(a, hot < -.5 ? .62 : (abs(dest - hot) < .5 ? 1. : .16), m * (1. - c));
@@ -75,13 +76,14 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     fragmentShader: `uniform float alpha; varying float a; varying vec3 col;
       void main(){ gl_FragColor = vec4(col, a * alpha); }`,
   }));
-  threads.frustumCulled = false; scene.add(threads);
+  const threads = strand(0, 0), twins = [strand(0, 0), strand(0, 0)];   // WebGL lines are one pixel thin: on dense screens the map lines get two twins beside them
+  for (const s of [threads, ...twins]) { s.frustumCulled = false; scene.add(s); }
 
   // ---------- the map: land as a field of dots, Poland as one stretched outline
   const mapGroup = new THREE.Group(); mapGroup.matrixAutoUpdate = false; scene.add(mapGroup);
   const land = new Float32Array(LAND.length / 2 * 3);
   for (let i = 0; i < LAND.length; i += 2) onMap([LAND[i] / 4, LAND[i + 1] / 4]).toArray(land, i / 2 * 3);
-  const landMat = new THREE.PointsMaterial({ color: 0x746c5e, size: 2 * Math.min(devicePixelRatio, 2) * .85, sizeAttenuation: false, transparent: true, depthTest: false });
+  const landMat = new THREE.PointsMaterial({ color: 0x746c5e, size: devicePixelRatio > 1 ? 1.35 * Math.min(devicePixelRatio, 2) : 1.7, sizeAttenuation: false, transparent: true, depthTest: false });
   const landGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(land, 3));
   const border = new Float32Array(POLAND.length / 2 * 3);
   for (let i = 0; i < POLAND.length; i += 2) onMap([POLAND[i], POLAND[i + 1]]).toArray(border, i / 2 * 3);
@@ -89,6 +91,19 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
   const landDots = new THREE.Points(landGeo, landMat);
   const outline = new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(border, 3)), borderMat);
   landDots.frustumCulled = outline.frustumCulled = false; mapGroup.add(landDots, outline);
+
+  // ---------- the small solid Phi above the map: two interlaced rings and a stem, in the proportions of the logo
+  const logo = new THREE.Group(), gold = new THREE.MeshStandardMaterial({ color: 0xffcf45, metalness: .3, roughness: .3, emissive: 0x2a1c00, transparent: true });
+  const solid = (shape, depth) => new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: 1.2, bevelThickness: 1.2, bevelSegments: 3, curveSegments: 48 }).translate(0, 0, -depth / 2), gold);
+  for (const s of [-1, 1]) {
+    const o = new THREE.Shape().absarc(0, 0, 47, 0, TAU); o.holes.push(new THREE.Path().absarc(0, 0, 35, 0, TAU, true));
+    const ring = solid(o, 8); ring.position.x = s * 13; ring.rotation.y = s * .2; logo.add(ring);
+  }
+  const stem = new THREE.Shape(); stem.moveTo(-20, 84); stem.lineTo(20, 84); stem.lineTo(20, 76); stem.quadraticCurveTo(7, 76, 7, 62); stem.lineTo(7, -62); stem.quadraticCurveTo(7, -76, 20, -76);
+  stem.lineTo(20, -84); stem.lineTo(-20, -84); stem.lineTo(-20, -76); stem.quadraticCurveTo(-7, -76, -7, -62); stem.lineTo(-7, 62); stem.quadraticCurveTo(-7, 76, -20, 76); stem.closePath();
+  logo.add(solid(stem, 15)); logo.traverse(m => { m.renderOrder = 5; m.frustumCulled = false; }); scene.add(logo);
+  const lamp = (c, i, x, y, z) => { const l = new THREE.DirectionalLight(c, i); l.position.set(x, y, z); scene.add(l); };
+  scene.add(new THREE.AmbientLight(0xfff0c8, .55)); lamp(0xfffaf0, 3, -5, 5, 4); lamp(0xffc860, .9, 6, -2, 2);
 
   // ---------- specks of light, each with its own speed
   const dot = document.createElement('canvas'); dot.width = dot.height = 64;
@@ -141,26 +156,32 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     // map: fly towards the goal
     const k = snap || still ? 1 : 1 - Math.exp(-dt * 3.4);
     view.z += (Math.log(goal.zoom) - view.z) * k;
-    p.copy(centre(mb)); const zoom = Math.exp(view.z), fit = Math.min(mb.width / W * vw / 4.5, mb.height / H * vh / 2.3) * zoom;
+    p.copy(centre(mb)); p.y -= .13 * mb.height / H * vh; const zoom = Math.exp(view.z), fit = Math.min(mb.width / W * vw / 4.5, mb.height / H * vh / 2.3) * zoom;
     if (goal.pin) {                                           // zoom around the pointer: the place stays under it
-      const X = ((goal.pin[0] + mb.left) / W - .5) * vw, Y = (.5 - (goal.pin[1] + mb.top) / H) * vh, tilt = Math.sin(.62);
-      const dy = (Y - p.y) / (Math.cos(.62) - Y * tilt / 8), dx = X * (1 + tilt * dy / 8) - p.x;
+      const X = ((goal.pin[0] + mb.left) / W - .5) * vw, Y = (.5 - (goal.pin[1] + mb.top) / H) * vh, tilt = Math.sin(TILT);
+      const dy = (Y - p.y) / (Math.cos(TILT) - Y * tilt / 8), dx = X * (1 + tilt * dy / 8) - p.x;
       view.x = goal.c[0] - dx / (K * fit); view.y = goal.c[1] - dy / (K * fit);
     } else { view.x += (goal.c[0] - view.x) * k; view.y += (goal.c[1] - view.y) * k; }
-    u.mapM.value.makeTranslation(p.x, p.y, 0).multiply(m1.makeRotationX(-.62))
+    u.mapM.value.makeTranslation(p.x, p.y, 0).multiply(m1.makeRotationX(-TILT))
       .multiply(m2.makeScale(fit, fit, fit)).multiply(m1.makeTranslation(-view.x * K, -view.y * K, 0));
     mapGroup.matrix.copy(u.mapM.value); mapGroup.matrixWorldNeedsUpdate = true;
     // the small Phi floats above Gdansk and stays on the map when Gdansk is out of view
     p.copy(onMap(GDANSK)).applyMatrix4(u.mapM.value).project(camera);
-    const lift = W < 821 ? 46 : 64, gy = (1 - p.y) / 2 * H, hy = clamp(gy - lift, mb.top + 34, mb.bottom - 40);
-    const beside = 48 * clamp(1 - Math.abs(gy - hy) / 48, 0, 1), hx = clamp((p.x + 1) / 2 * W - beside, mb.left + 34, mb.right - 34);   // no room above: step aside
-    u.hub.value.set((hx / W - .5) * vw, (.5 - hy / H) * vh, 0);
+    const tall = W < 821 ? 74 : clamp(mb.height * .25, 84, 118), gy = (1 - p.y) / 2 * H, hy = clamp(gy - mb.height * .4, mb.top + tall * .56, mb.bottom - tall);
+    const beside = 60 * clamp(1 - (gy - hy - tall * .5) / 40, 0, 1), hx = clamp((p.x + 1) / 2 * W - beside, mb.left + 44, mb.right - 44);   // no room above: step aside
+    const px = vh / H, bob = still ? 0 : (breath - .5) * 5;
+    logo.position.set((hx / W - .5) * vw, (.5 - (hy + bob) / H) * vh, 0); logo.scale.setScalar(tall * px / 168);
+    logo.rotation.set(.12, still ? -.4 : Math.sin(t * .45) * .6, 0);
+    u.hub.value.copy(logo.position); u.hub.value.y -= tall * .47 * px;   // the lines hang from its foot
     const on = ease(clamp(u.toMap.value * 1.6 - .6, 0, 1)) * (1 - ease(u.toChaos.value));
     mapGroup.visible = on > .01; landMat.opacity = on * .75; borderMat.opacity = on * clamp((zoom - 2) / 8, 0, .8);
 
+    const dense = Math.min(devicePixelRatio, 2) > 1;
+    twins.forEach((s, i) => { s.visible = dense && on > .01; s.material.uniforms.nudge.value.set(i ? 0 : 2 / (W * 2), i ? 2 / (H * 2) : 0); });
+    logo.visible = on > .01; gold.opacity = on;
     if (!still) { for (let i = 0; i < M; i++) { sp[i * 3 + 2] += speed[i] * dt; if (sp[i * 3 + 2] > 6) place(i, -40); } speckGeo.attributes.position.needsUpdate = true; }
     renderer.render(scene, camera);
-    onFrame({ ready: on, zoom, hub: [hx - mb.left, hy - mb.top], project: at => { p.copy(onMap(at)).applyMatrix4(u.mapM.value).project(camera); return [(p.x + 1) / 2 * W - mb.left, (1 - p.y) / 2 * H - mb.top]; } });
+    onFrame({ ready: on, zoom, shade: [(p.x + 1) / 2 * W - mb.left, gy - mb.top], project: at => { p.copy(onMap(at)).applyMatrix4(u.mapM.value).project(camera); return [(p.x + 1) / 2 * W - mb.left, (1 - p.y) / 2 * H - mb.top]; } });
   }
   (function loop() { requestAnimationFrame(loop); if (!document.hidden) step(Math.min(clock.getDelta(), .05)); })();
 

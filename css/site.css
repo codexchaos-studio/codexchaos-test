@@ -65,7 +65,7 @@ html:not(.webgl) #phi { background: url(../phi.jpg) center / contain no-repeat; 
 .mark[data-side$="b"] span { bottom: auto; top: 6px; } .mark[data-side$="bb"] span { top: 19px; }
 .mark::after { content: ""; position: absolute; width: 26px; height: 26px; margin: -13px; }
 .mark:hover, .mark.hot { z-index: 1; } .mark:hover span, .mark.hot span { color: var(--gold); } .mark small { font-size: .8em; color: var(--point); }
-#hub { position: absolute; left: -20px; top: -30px; width: 40px; height: 60px; overflow: visible; pointer-events: none; }
+#shade { position: absolute; left: -46px; top: -15px; width: 92px; height: 30px; border-radius: 50%; background: radial-gradient(closest-side, rgba(240,185,60,.42), transparent); pointer-events: none; }   /* the glow the Phi throws on the map */
 #sets { position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: .55rem; color: var(--muted); font-size: .95rem; }
 #sets button { width: 44px; height: 44px; border-radius: 50%; color: #000; font-weight: 600; text-align: center; opacity: .75; transform: scale(.78); } #sets button[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 3px #000, 0 0 0 5px var(--text); }
 #world { position: absolute; right: 0; bottom: 0; min-height: 44px; color: var(--gold); text-decoration: underline; text-underline-offset: .3em; text-decoration-color: var(--line); }
@@ -110,7 +110,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5
   #works { padding-top: 4.4rem; min-height: 0; } .intro { grid-template-columns: minmax(0, 1fr); } #works .hint { margin-top: .4rem; }
   #list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem .3rem; } .row img { width: 58px; height: 58px; } .row .name { font-size: .84rem; } .intro::before { opacity: 1; }
   .mark { font-size: .88rem; }
-  #map { flex: none; min-height: 0; height: 44vh; margin: .8rem calc(var(--pad) * -1) 1rem; } #world { right: var(--pad); } #sets { left: var(--pad); } #sets button { width: 38px; height: 38px; } #hub { left: -15px; top: -22px; width: 30px; height: 45px; }
+  #map { flex: none; min-height: 0; height: 44vh; margin: .8rem calc(var(--pad) * -1) 1rem; } #world { right: var(--pad); } #sets { left: var(--pad); } #sets button { width: 38px; height: 38px; }
   .cols { grid-template-columns: minmax(0, 1fr); } #about { padding-top: 24vh; }
   #copy { display: flex; margin: .8rem 0 0; }
   #work[open] { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); } .info { padding-block: 1.2rem; max-height: 58dvh; justify-content: flex-start; } #more, #others { order: 1; } #others button { flex: none; } .mark.minor:not(:hover):not(.hot) span { display: none; } #others { flex-wrap: nowrap; overflow-x: auto; min-height: 48px; } .steps { margin-top: 1.2rem; }
