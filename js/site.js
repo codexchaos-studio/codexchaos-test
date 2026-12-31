@@ -1,4 +1,4 @@
-import { WORKS, T } from './content.js';
+import { WORKS, T } from './content.js?v=2';
 const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 let lang = 'en'; try { lang = localStorage.getItem('lang') === 'pl' ? 'pl' : 'en'; } catch {}
