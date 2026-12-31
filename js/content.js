@@ -3,16 +3,16 @@
 const DTC = 'DECODEtheCODE, Podolski & Basandowska';
 const studio = { en: 'In the studio, before shipping', pl: 'W pracowni, przed wysyłką' }, plan = { en: 'Project visualisation', pl: 'Wizualizacja projektu' };
 export const WORKS = [
-  { id: 'phish', tag: 'Phish', at: [-87.07, 20.63], side: 'rb', credit: DTC, photos: [{ f: 'phish-1' }, { f: 'phish-2' }, { f: 'phish-3' }],
+  { id: 'phish', tag: 'Phish', at: [-87.07, 20.63], side: 'rb', credit: DTC, photos: [{ f: 'phish-1-v2' }, { f: 'phish-2-v2' }, { f: 'phish-3-v2' }],
     en: { name: 'Phish, Riviera Maya', place: 'Mexico, 2020', text: 'String art gates on the beach, built for the Phish concerts in Mexico. Threads stretched over steel frames catch the stage light and the projections.' },
     pl: { name: 'Phish, Riviera Maya', place: 'Meksyk, 2020', text: 'Bramy string art na plaży, zbudowane na koncerty zespołu Phish w Meksyku. Nici rozpięte na stalowych ramach łapią światło sceny i projekcje.' } },
-  { id: 'shanghai', tag: 'Shanghai', at: [121.47, 31.23], side: 'l', credit: DTC, photos: [{ f: 'shanghai-1', en: 'IFC, under UV light', pl: 'IFC, w świetle UV' }, { f: 'shanghai-2', en: 'IFC, by day', pl: 'IFC, za dnia' }, { f: 'shanghai-3', en: 'Leaves at IAPM', pl: 'Liście przy IAPM' }],
+  { id: 'shanghai', tag: 'Shanghai', at: [121.47, 31.23], side: 'l', credit: DTC, photos: [{ f: 'shanghai-1', en: 'IFC, under UV light', pl: 'IFC, w świetle UV' }, { f: 'shanghai-2', en: 'IFC, by day', pl: 'IFC, za dnia' }, { f: 'shanghai-3-v2', en: 'Leaves at IAPM, at night', pl: 'Liście przy IAPM, nocą' }],
     en: { name: 'Flowers and leaves', place: 'Shanghai, 2019–2020', text: 'String art flowers for the IFC mall and a field of leaves for IAPM. Part of a collaboration with a Chinese client that has run since 2018 and also reached the ITC and Central Plaza galleries.' },
     pl: { name: 'Kwiaty i liście', place: 'Szanghaj, 2019–2020', text: 'Kwiaty string art dla galerii IFC i pole liści przy IAPM. Część współpracy z chińskim klientem, która trwa od 2018 roku i objęła też galerie ITC i Central Plaza.' } },
-  { id: 'hong-kong', tag: 'Hong Kong', at: [114.17, 22.28], side: 'lb', credit: DTC, photos: [{ f: 'hong-kong-1', ...studio }, { f: 'hong-kong-2', ...studio }],
+  { id: 'hong-kong', tag: 'Hong Kong', at: [114.17, 22.28], side: 'lb', credit: DTC, photos: [{ f: 'hong-kong-1', ...studio }, { f: 'hong-kong-2-v2', ...studio }],
     en: { name: 'WTC Hong Kong', place: 'Hong Kong, 2019', text: 'A walk-in cube of fluorescent threads for the WTC shopping mall.' },
     pl: { name: 'WTC Hongkong', place: 'Hongkong, 2019', text: 'Sześcian z fluorescencyjnych nici, do którego można wejść. Powstał dla galerii handlowej WTC.' } },
-  { id: 'light-move', tag: 'Light Move', at: [19.46, 51.77], side: 'l', pl_: 1, credit: DTC, photos: [{ f: 'light-move-1', en: '2019', pl: '2019' }, { f: 'light-move-2', en: '2019', pl: '2019' }, { f: 'light-move-3', en: '2018, by day', pl: '2018, za dnia' }],
+  { id: 'light-move', tag: 'Light Move', at: [19.46, 51.77], side: 'l', pl_: 1, credit: DTC, photos: [{ f: 'light-move-1-v2', en: '2019', pl: '2019' }, { f: 'light-move-2', en: '2019', pl: '2019' }, { f: 'light-move-3-v2', en: '2018, by day', pl: '2018, za dnia' }],
     en: { name: 'Light Move Festival', place: 'Łódź, 2018 and 2019', text: 'Two editions of the festival of light: threads spanning a park fountain, and a year later a projection screen woven from string.' },
     pl: { name: 'Light Move Festival', place: 'Łódź, 2018 i 2019', text: 'Dwie edycje festiwalu światła: nici rozpięte nad parkową fontanną, a rok później ekran do projekcji utkany ze sznurka.' } },
   { id: 'skyway', tag: 'Skyway', at: [18.6, 53.01], side: 'l', pl_: 1, credit: DTC, photos: [{ f: 'skyway-1', ...plan }, { f: 'skyway-2', ...plan }],
@@ -30,7 +30,7 @@ export const WORKS = [
   { id: 'oees', tag: 'OEES', at: [19.94, 50.06], side: 'rb', pl_: 1, photos: [],
     en: { name: 'Open Eyes Economy Summit', place: 'Kraków', text: 'Scenography for the summit.' },
     pl: { name: 'Open Eyes Economy Summit', place: 'Kraków', text: 'Scenografia kongresu.' } },
-  { id: 'bucherer', at: null, photos: [{ f: 'bucherer-1', en: 'Thread structure in the studio', pl: 'Struktura z nici w pracowni' }], credit: DTC,
+  { id: 'bucherer', at: null, photos: [{ f: 'bucherer-1-v2', en: 'Thread structure in the studio', pl: 'Struktura z nici w pracowni' }], credit: DTC,
     en: { name: 'Bucherer', place: 'Advertising campaign, 2019', text: 'A thread structure made for an advertising campaign of the Swiss watchmaker.' },
     pl: { name: 'Bucherer', place: 'Kampania reklamowa, 2019', text: 'Struktura z nici stworzona do kampanii reklamowej szwajcarskiej marki zegarków.' } },
 ];
