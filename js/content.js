@@ -1,12 +1,11 @@
 // All texts and works live here. Photos: files in photos/, each with a small version ending in -s.webp.
 // PLACES: at = [longitude, latitude]; side: where the name sits next to its point (l/r = left/right, b = below); pl_: shown on the map of Poland.
 const DTC = 'DECODEtheCODE, Podolski & Basandowska', MB = 'Marta Basandowska';
-// Colour sets after Kandinsky's four pairs of opposites, for Marta to choose from. Keep one, drop the switch (#sets) after that.
+// Line and point colours on the map. Three to compare; keep one and drop the switch (#sets) after Marta's choice.
 export const SETS = [
-  { line: '#4a83ff', point: '#ffd52e' },   // yellow and blue
-  { line: '#ff4336', point: '#35e07f' },   // red and green
-  { line: '#a066ff', point: '#ff8f1f' },   // orange and violet
-  { line: '#f4f1ea', point: '#ffc21f' },   // white and black, gold points
+  { line: '#a066ff', point: '#ffd52e' },   // violet and yellow
+  { line: '#ffd52e', point: '#35e07f' },   // yellow and green
+  { line: '#ff3a30', point: '#ffd52e' },   // red and yellow
 ];
 export const PLACES = {
   mexico: { at: [-87.07, 20.63], side: 'rb', en: "Riviera Maya", pl: "Riviera Maya" },
