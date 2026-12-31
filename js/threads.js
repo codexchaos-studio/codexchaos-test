@@ -1,7 +1,7 @@
 // One set of threads, four states: chaos -> Phi -> map of works -> chaos again.
 import * as THREE from './vendor/three.module.min.js';
 import { LAND, POLAND } from './geo.js';
-import { WORKS } from './content.js?v=2';
+import { WORKS, PLACES } from './content.js?v=3';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -30,7 +30,7 @@ export function start({ canvas, phiSlot, mapSlot, about }) {
   for (let i = 0; i < 110; i++) {                             // the stem: a twisted bundle, narrow in the waist
     phi.push([hoop(i, 1.18, .27), hoop(i + 40, -1.18, .27)], [hoop(i, 1.18, .27), hoop(i + 1, 1.18, .27)], [hoop(i, -1.18, .27), hoop(i + 1, -1.18, .27)]);
   }
-  const N = phi.length, places = WORKS.map((w, i) => ({ i, at: w.at })).filter(p => p.at);
+  const N = phi.length, ids = Object.keys(PLACES), ends = WORKS.map(w => ({ i: ids.indexOf(w.p), ...PLACES[w.p] }));   // every work gets its own share of the threads
 
   const chaos = new Float32Array(N * 6), form = new Float32Array(N * 6), map = new Float32Array(N * 6);
   const far = new Float32Array(N * 2), seed = new Float32Array(N * 2), dest = new Float32Array(N * 2);
@@ -38,7 +38,7 @@ export function start({ canvas, phiSlot, mapSlot, about }) {
   for (let i = 0; i < N; i++) {
     ball().toArray(chaos, i * 6); ball().toArray(chaos, i * 6 + 3);
     phi[i][0].toArray(form, i * 6); phi[i][1].toArray(form, i * 6 + 3);
-    const p = places[i % places.length], a = Math.random() * TAU, near = WORKS[p.i].pl_;
+    const p = ends[i % ends.length], a = Math.random() * TAU, near = p.pl_;
     const r = near ? .004 : .05, h = near ? .03 : .5;        // a fan of threads from one tall nail in Gdańsk
     onMap(GDANSK, Math.random() * h).toArray(map, i * 6);
     onMap(p.at).add(V(Math.cos(a) * r, Math.sin(a) * r, 0)).toArray(map, i * 6 + 3);
@@ -154,9 +154,9 @@ export function start({ canvas, phiSlot, mapSlot, about }) {
   (function loop() { requestAnimationFrame(loop); if (!document.hidden) step(Math.min(clock.getDelta(), .05)); })();
 
   return {
-    look(name) { goal = VIEWS[name]; },
-    dive(i) { const w = WORKS[i]; if (w.at) goal = { c: w.at, zoom: w.pl_ ? 90 : 24 }; },
-    light(i) { u.hot.value = i; },
+    look(name) { goal = { ...VIEWS[name] }; if (name === 'poland' && W < 821) goal.zoom *= 1.45; },
+    dive(id) { const p = PLACES[id]; goal = { c: p.at, zoom: p.pl_ ? 90 : 24 }; },
+    light(id) { u.hot.value = ids.indexOf(id); },
     set onFrame(f) { onFrame = f; },
   };
 }
