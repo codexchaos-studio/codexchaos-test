@@ -1,12 +1,8 @@
 // All texts and works live here. Photos: files in photos/, each with a small version ending in -s.webp.
 // PLACES: at = [longitude, latitude]; side: where the name sits next to its point (l/r = left/right, b = below); pl_: shown on the map of Poland.
 const DTC = 'DECODEtheCODE, Podolski & Basandowska', MB = 'Marta Basandowska';
-// Line and point colours on the map. Three to compare; keep one and drop the switch (#sets) after Marta's choice.
-export const SETS = [
-  { line: '#a066ff', point: '#ffd52e' },   // violet and yellow
-  { line: '#ffd52e', point: '#35e07f' },   // yellow and green
-  { line: '#ff3a30', point: '#ffd52e' },   // red and yellow
-];
+// Marta's colours for the map (31.12.2026): violet lines, yellow points. The point colour is --point in css/site.css.
+export const LINE = '#a066ff';
 export const PLACES = {
   mexico: { at: [-87.07, 20.63], side: 'rb', en: "Riviera Maya", pl: "Riviera Maya" },
   shanghai: { at: [121.47, 31.23], side: 'l', en: "Shanghai", pl: "Szanghaj" },

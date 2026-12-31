@@ -1,7 +1,7 @@
 // One set of threads, four states: chaos -> Phi -> map of works -> chaos again.
 import * as THREE from './vendor/three.module.min.js';
 import { LAND, POLAND } from './geo.js';
-import { WORKS, PLACES } from './content.js?v=8';
+import { WORKS, PLACES } from './content.js?v=9';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -11,7 +11,7 @@ const GDANSK = [18.65, 54.35], K = 3.2 / 180;                 // map units per d
 const onMap = ([lon, lat], z = 0) => V(lon * K, lat * K, z);
 // view presets: centre of the picture and zoom
 const TILT = .86;                                             // the map lies back, the Phi floats above it
-const VIEWS = { world: { c: [12, 22], zoom: 1 }, poland: { c: [19.2, 52.3], zoom: 12.5 } };
+const VIEWS = { world: { c: [12, 15], zoom: 1 }, poland: { c: [19.2, 52.3], zoom: 12.5 } };
 
 export function start({ canvas, phiSlot, mapSlot, works, about }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -31,53 +31,90 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
   for (let i = 0; i < 110; i++) {                             // the stem: a twisted bundle, narrow in the waist
     phi.push([hoop(i, 1.18, .27), hoop(i + 40, -1.18, .27)], [hoop(i, 1.18, .27), hoop(i + 1, 1.18, .27)], [hoop(i, -1.18, .27), hoop(i + 1, -1.18, .27)]);
   }
-  const N = phi.length, ids = Object.keys(PLACES), SEG = Math.floor(N / WORKS.length);   // every work gets one line, made of SEG threads end to end
+  const N = phi.length, ids = Object.keys(PLACES);
 
-  const chaos = new Float32Array(N * 6), form = new Float32Array(N * 6), at = new Float32Array(N * 4), along = new Float32Array(N * 2), bow = new Float32Array(N * 2);
-  const seed = new Float32Array(N * 2), dest = new Float32Array(N * 2);
+  const chaos = new Float32Array(N * 6), form = new Float32Array(N * 6), seed = new Float32Array(N * 2);
   const ball = () => V(rnd(), rnd(), rnd()).normalize().multiplyScalar(10);
   for (let i = 0; i < N; i++) {
     ball().toArray(chaos, i * 6); ball().toArray(chaos, i * 6 + 3);
     phi[i][0].toArray(form, i * 6); phi[i][1].toArray(form, i * 6 + 3);
-    const n = i % WORKS.length, k = Math.floor(i / WORKS.length), w = WORKS[n], p = PLACES[w.p];
-    const mates = WORKS.filter(x => x.p === w.p), j = mates.indexOf(w) - (mates.length - 1) / 2;
-    const v = onMap(p.at), side = mates.length > 1 ? j * Math.min(.075, .62 / mates.length) : .1;   // lines to one place open like a spindle
-    for (const e of [0, 1]) { at.set([v.x, v.y], (i * 2 + e) * 2); along[i * 2 + e] = k < SEG ? (k + e) / SEG : 0; bow[i * 2 + e] = side; }
-    seed[i * 2] = seed[i * 2 + 1] = Math.random(); dest[i * 2] = dest[i * 2 + 1] = ids.indexOf(w.p);
+    seed[i * 2] = seed[i * 2 + 1] = Math.random();
   }
   const geo = new THREE.BufferGeometry();
   const attr = (n, a, s) => geo.setAttribute(n, new THREE.BufferAttribute(a, s));
-  attr('position', chaos, 3); attr('form', form, 3); attr('at', at, 2); attr('along', along, 1); attr('bow', bow, 1); attr('seed', seed, 1); attr('dest', dest, 1);
+  attr('position', chaos, 3); attr('form', form, 3); attr('seed', seed, 1);
   const u = {
     toForm: { value: 0 }, toMap: { value: 0 }, toChaos: { value: 0 }, time: { value: 0 }, breath: { value: 0 },
-    formM: { value: new THREE.Matrix4() }, mapM: { value: new THREE.Matrix4() }, hot: { value: -1 }, alpha: { value: 1 }, hub: { value: new THREE.Vector3() }, line: { value: new THREE.Color(0x3f7bff) },
+    formM: { value: new THREE.Matrix4() }, miniM: { value: new THREE.Matrix4() }, alpha: { value: 1 },
   };
-  const strand = (x, y) => new THREE.LineSegments(geo, new THREE.ShaderMaterial({
-    uniforms: { ...u, nudge: { value: new THREE.Vector2(x, y) } }, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
-    vertexShader: `attribute vec3 form; attribute vec2 at; attribute float seed, dest, along, bow;
-      uniform float toForm, toMap, toChaos, time, breath, hot; uniform vec3 hub, line; uniform vec2 nudge; uniform mat4 formM, mapM; varying float a; varying vec3 col;
+  const threads = new THREE.LineSegments(geo, new THREE.ShaderMaterial({
+    uniforms: u, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `attribute vec3 form; attribute float seed;
+      uniform float toForm, toMap, toChaos, time, breath; uniform mat4 formM, miniM; varying float a; varying vec3 col;
       float st(float t){ return smoothstep(0., 1., clamp(t * 1.7 - seed * .7, 0., 1.)); }
       void main(){
         float f = st(toForm), m = st(toMap), c = st(toChaos), q = time * .05;
         vec3 w = position; w.xz = mat2(cos(q), -sin(q), sin(q), cos(q)) * w.xz;
-        vec3 end = (mapM * vec4(at, 0., 1.)).xyz, d = end - hub;
-        vec3 way = mix(hub, end, along) + vec3(-d.y, d.x, 0.) * bow * sin(3.14159 * along);
-        vec3 p = mix(mix(mix(w, (formM * vec4(form, 1.)).xyz, f), way, m), w, c);
-        vec4 v = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * v; gl_Position.xy += nudge * gl_Position.w;
+        // on the way to the map the big Phi shrinks into the small one, which then hands over to the solid logo
+        vec3 p = mix(mix(mix(w, (formM * vec4(form, 1.)).xyz, f), (miniM * vec4(form, 1.)).xyz, m), w, c);
+        gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
         float loose = max((1. - f) * (1. - m), c);
         a = mix(.2 + .1 * breath, .15 + .33 * seed, loose);
-        a = mix(a, hot < -.5 ? .62 : (abs(dest - hot) < .5 ? 1. : .16), m * (1. - c));
+        a *= 1. - smoothstep(.55, 1., toMap) * (1. - c);
         // loose threads glow in the UV colours of the installations, tight ones turn gold
         float k = fract(seed * 47.);
         vec3 gold = mix(vec3(.91,.72,.29), vec3(1.,.93,.76), seed * seed);
         vec3 uv = k < .25 ? vec3(1.,.18,.5) : k < .5 ? vec3(.2,1.,.5) : k < .72 ? vec3(1.,.45,.12) : vec3(.4,.35,1.);
-        col = mix(mix(gold, uv, loose * .85), line, m * (1. - c));
+        col = mix(gold, uv, loose * .85);
       }`,
     fragmentShader: `uniform float alpha; varying float a; varying vec3 col;
       void main(){ gl_FragColor = vec4(col, a * alpha); }`,
   }));
-  const threads = strand(0, 0), twins = [strand(0, 0), strand(0, 0)];   // WebGL lines are one pixel thin: on dense screens the map lines get two twins beside them
-  for (const s of [threads, ...twins]) { s.frustumCulled = false; scene.add(s); }
+  threads.frustumCulled = false; scene.add(threads);
+
+  // ---------- one line per work: a smooth ribbon drawn in screen pixels, so it never breaks, bends or thins out at any zoom
+  const L = WORKS.length, S = 140, ribbon = new Float32Array(L * (S + 1) * 6), rim = new Float32Array(L * (S + 1) * 2), glow = new Float32Array(L * (S + 1) * 2), heat = new Float32Array(L).fill(.8), idx = [];
+  const lines = WORKS.map((w, n) => {
+    const mates = WORKS.filter(x => x.p === w.p), j = mates.indexOf(w) - (mates.length - 1) / 2;
+    for (let i = 0; i <= S; i++) { const v = (n * (S + 1) + i) * 2; rim[v] = 1; rim[v + 1] = -1; if (i < S) idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2); }
+    const pl = WORKS.filter(x => PLACES[x.p].pl_), fan = PLACES[w.p].pl_ ? (pl.indexOf(w) - (pl.length - 1) / 2) * 1.3 / pl.length : null;   // from afar Poland is one point: all its lines share one wide spindle
+    return { fan, p: w.p, at: onMap(PLACES[w.p].at), bow: mates.length > 1 ? j * Math.min(.075, .62 / mates.length) : .06 };   // lines to one place open like a spindle
+  });
+  const ribGeo = new THREE.BufferGeometry(); ribGeo.setIndex(idx);
+  for (const [n, a, k] of [['position', ribbon, 3], ['rim', rim, 1], ['glow', glow, 1]]) ribGeo.setAttribute(n, new THREE.BufferAttribute(a, k));
+  const HALF = innerWidth < 821 ? .35 : .5, FEATHER = .7, ribU = { line: { value: new THREE.Color() }, alpha: { value: 0 } };   // half the width and the soft edge, in CSS pixels
+  const ribbons = new THREE.Mesh(ribGeo, new THREE.ShaderMaterial({
+    uniforms: ribU, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
+    vertexShader: `attribute float rim, glow; varying float r, g; void main(){ r = rim; g = glow; gl_Position = vec4(position.xy, 0., 1.); }`,
+    fragmentShader: `uniform vec3 line; uniform float alpha; varying float r, g;
+      void main(){ gl_FragColor = vec4(line, alpha * g * clamp((1. - abs(r)) * ${(HALF + FEATHER).toFixed(2)} / ${FEATHER.toFixed(2)}, 0., 1.)); }`,
+  }));
+  ribbons.frustumCulled = false; ribbons.renderOrder = 4; scene.add(ribbons);
+  let hot = -1, grow = 0;
+  const e3 = V(0, 0, 0), h3 = V(0, 0, 0);
+  function drawLines(hx, hy, dt, zoom) {                            // hx, hy: where all lines start, in page pixels
+    const far = Math.hypot(W, H) * 2;
+    h3.set((hx / W - .5) * vw, (.5 - hy / H) * vh, 0);
+    lines.forEach((l, n) => {
+      e3.copy(l.at).applyMatrix4(mapM); if (e3.z > 7) e3.lerpVectors(h3, e3, 7 / e3.z);   // places behind the viewer: stop in front of the lens
+      e3.project(camera);
+      let dx = (e3.x + 1) / 2 * W - hx, dy = (1 - e3.y) / 2 * H - hy; const full = Math.hypot(dx, dy) || 1, len = Math.min(full, far); dx *= len / full; dy *= len / full;
+      const o = (l.fan === null ? l.bow : l.fan + (l.bow - l.fan) * ease(clamp((zoom - 1) / 6, 0, 1))) * len * 1.33, nx = -dy / len * o, ny = dx / len * o, drop = Math.min(len * .4, 120);
+      // cubic curve: leaves the logo downwards, then swings to its place
+      const ax = nx + dx * .12, ay = Math.max(drop, dy * .33 + ny), bx = dx * .67 + nx, by = dy * .67 + ny;
+      heat[n] += ((hot < 0 ? .8 : ids[hot] === l.p ? 1 : .2) - heat[n]) * (1 - Math.exp(-dt * 9));
+      for (let i = 0; i <= S; i++) {
+        const t = i / S * grow, q = 1 - t, A = 3 * q * q * t, B = 3 * q * t * t, C = t * t * t;
+        const x = hx + A * ax + B * bx + C * dx, y = hy + A * ay + B * by + C * dy;
+        let tx = q * q * ax + 2 * q * t * (bx - ax) + t * t * (dx - bx), ty = q * q * ay + 2 * q * t * (by - ay) + t * t * (dy - by);
+        const k = (HALF + FEATHER) / (Math.hypot(tx, ty) || 1), v = (n * (S + 1) + i) * 2; tx *= k; ty *= k;
+        ribbon[v * 3] = (x - ty) / W * 2 - 1; ribbon[v * 3 + 1] = 1 - (y + tx) / H * 2;
+        ribbon[v * 3 + 3] = (x + ty) / W * 2 - 1; ribbon[v * 3 + 4] = 1 - (y - tx) / H * 2;
+        glow[v] = glow[v + 1] = heat[n];
+      }
+    });
+    ribGeo.attributes.position.needsUpdate = ribGeo.attributes.glow.needsUpdate = true;
+  }
 
   // ---------- the map: land as a field of dots, Poland as one stretched outline
   const mapGroup = new THREE.Group(); mapGroup.matrixAutoUpdate = false; scene.add(mapGroup);
@@ -133,8 +170,8 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
   phiSlot.addEventListener('pointermove', e => { if (drag !== null) { const d = (e.clientX - drag) * .01; spin += d; vel = d * 20; drag = e.clientX; } });
   for (const t of ['pointerup', 'pointercancel']) phiSlot.addEventListener(t, () => { drag = null; });
 
-  const view = { x: 12, y: 22, z: 0 }; let goal = { ...VIEWS.world }, onFrame = () => {};
-  const m1 = new THREE.Matrix4(), m2 = new THREE.Matrix4(), clock = new THREE.Clock(), p = V(0, 0, 0);
+  const view = { x: 12, y: 15, z: 0 }; let goal = { ...VIEWS.world }, onFrame = () => {};
+  const mapM = new THREE.Matrix4(), m1 = new THREE.Matrix4(), m2 = new THREE.Matrix4(), clock = new THREE.Clock(), p = V(0, 0, 0);
   function step(dt, snap) {
     const t = clock.elapsedTime, breath = .5 - .5 * Math.cos(t * TAU / 6.2);
     u.time.value = still ? 0 : t; u.breath.value = still ? .5 : breath;
@@ -156,32 +193,33 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     // map: fly towards the goal
     const k = snap || still ? 1 : 1 - Math.exp(-dt * 3.4);
     view.z += (Math.log(goal.zoom) - view.z) * k;
-    p.copy(centre(mb)); p.y -= .13 * mb.height / H * vh; const zoom = Math.exp(view.z), fit = Math.min(mb.width / W * vw / 4.5, mb.height / H * vh / 2.3) * zoom;
+    // from the top of the slot: air, the small Phi, air, then the map
+    const small = W < 821, tall = small ? 58 : clamp(mb.height * .19, 74, 90), top = small ? 20 : 40, room = top + tall + (small ? 40 : 54), below = mb.height - room;
+    p.copy(centre(mb)); p.y -= room / 2 / H * vh; const zoom = Math.exp(view.z), fit = Math.min(mb.width / W * vw / 4.5, below / H * vh / 1.66) * zoom;
     if (goal.pin) {                                           // zoom around the pointer: the place stays under it
       const X = ((goal.pin[0] + mb.left) / W - .5) * vw, Y = (.5 - (goal.pin[1] + mb.top) / H) * vh, tilt = Math.sin(TILT);
       const dy = (Y - p.y) / (Math.cos(TILT) - Y * tilt / 8), dx = X * (1 + tilt * dy / 8) - p.x;
       view.x = goal.c[0] - dx / (K * fit); view.y = goal.c[1] - dy / (K * fit);
     } else { view.x += (goal.c[0] - view.x) * k; view.y += (goal.c[1] - view.y) * k; }
-    u.mapM.value.makeTranslation(p.x, p.y, 0).multiply(m1.makeRotationX(-TILT))
+    mapM.makeTranslation(p.x, p.y, 0).multiply(m1.makeRotationX(-TILT))
       .multiply(m2.makeScale(fit, fit, fit)).multiply(m1.makeTranslation(-view.x * K, -view.y * K, 0));
-    mapGroup.matrix.copy(u.mapM.value); mapGroup.matrixWorldNeedsUpdate = true;
+    mapGroup.matrix.copy(mapM); mapGroup.matrixWorldNeedsUpdate = true;
     // the small Phi floats above Gdansk and stays on the map when Gdansk is out of view
-    p.copy(onMap(GDANSK)).applyMatrix4(u.mapM.value).project(camera);
-    const tall = W < 821 ? 74 : clamp(mb.height * .25, 84, 118), gy = (1 - p.y) / 2 * H, hy = clamp(gy - mb.height * .4, mb.top + tall * .56, mb.bottom - tall);
-    const beside = 60 * clamp(1 - (gy - hy - tall * .5) / 40, 0, 1), hx = clamp((p.x + 1) / 2 * W - beside, mb.left + 44, mb.right - 44);   // no room above: step aside
+    p.copy(onMap(GDANSK)).applyMatrix4(mapM).project(camera);
+    const gy = (1 - p.y) / 2 * H, hy = mb.top + top + tall / 2, hx = clamp((p.x + 1) / 2 * W, mb.left + 44, mb.right - 44);
     const px = vh / H, bob = still ? 0 : (breath - .5) * 5;
     logo.position.set((hx / W - .5) * vw, (.5 - (hy + bob) / H) * vh, 0); logo.scale.setScalar(tall * px / 168);
     logo.rotation.set(.12, still ? -.4 : Math.sin(t * .45) * .6, 0);
-    u.hub.value.copy(logo.position); u.hub.value.y -= tall * .47 * px;   // the lines hang from its foot
+    u.miniM.value.makeTranslation(logo.position.x, logo.position.y, 0).multiply(m1.makeRotationY(logo.rotation.y)).multiply(m1.makeScale(tall * px / 2.4, tall * px / 2.4, tall * px / 2.4));
     const on = ease(clamp(u.toMap.value * 1.6 - .6, 0, 1)) * (1 - ease(u.toChaos.value));
     mapGroup.visible = on > .01; landMat.opacity = on * .75; borderMat.opacity = on * clamp((zoom - 2) / 8, 0, .8);
 
-    const dense = Math.min(devicePixelRatio, 2) > 1;
-    twins.forEach((s, i) => { s.visible = dense && on > .01; s.material.uniforms.nudge.value.set(i ? 0 : 2 / (W * 2), i ? 2 / (H * 2) : 0); });
+    grow = still ? 1 : clamp(grow + (u.toMap.value > .8 ? dt / 1.5 : -dt / .5), 0, 1); ribU.alpha.value = on; ribbons.visible = on > .01 && grow > 0;
+    if (ribbons.visible) { const g = grow; grow = ease(g); drawLines(hx, hy + bob + tall * .52 + 6, dt, zoom); grow = g; }   // they start just under the foot of the Phi
     logo.visible = on > .01; gold.opacity = on;
     if (!still) { for (let i = 0; i < M; i++) { sp[i * 3 + 2] += speed[i] * dt; if (sp[i * 3 + 2] > 6) place(i, -40); } speckGeo.attributes.position.needsUpdate = true; }
     renderer.render(scene, camera);
-    onFrame({ ready: on, zoom, shade: [(p.x + 1) / 2 * W - mb.left, gy - mb.top], project: at => { p.copy(onMap(at)).applyMatrix4(u.mapM.value).project(camera); return [(p.x + 1) / 2 * W - mb.left, (1 - p.y) / 2 * H - mb.top]; } });
+    onFrame({ ready: on, zoom, shade: [(p.x + 1) / 2 * W - mb.left, gy - mb.top], project: at => { p.copy(onMap(at)).applyMatrix4(mapM).project(camera); return [(p.x + 1) / 2 * W - mb.left, (1 - p.y) / 2 * H - mb.top]; } });
   }
   (function loop() { requestAnimationFrame(loop); if (!document.hidden) step(Math.min(clock.getDelta(), .05)); })();
 
@@ -189,8 +227,8 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     look(name) { goal = { ...VIEWS[name] }; if (name === 'poland' && W < 821) goal.zoom *= 1.7; },
     near(id, pin) { const p = PLACES[id]; const c = VIEWS.poland.c; goal = p.pl_ && !pin ? { c: p.at.map((v, i) => v + (c[i] - v) * .7), zoom: 14 } : { c: p.at, zoom: p.pl_ ? 16 : 3.4, pin }; },   // a closer look, with the surroundings still visible
     dive(id) { const p = PLACES[id]; goal = { c: p.at, zoom: p.pl_ ? 90 : 24 }; },
-    paint(line) { u.line.value.setStyle(line, THREE.LinearSRGBColorSpace); },
-    light(id) { u.hot.value = ids.indexOf(id); },
+    paint(line) { ribU.line.value.setStyle(line, THREE.LinearSRGBColorSpace); },
+    light(id) { hot = ids.indexOf(id); },
     set onFrame(f) { onFrame = f; },
   };
 }
