@@ -19,8 +19,8 @@ export const PLACES = {
   wroclaw: { at: [17.04, 51.11], side: 'l', pl_: 1, en: "Wrocław", pl: "Wrocław" },
   silesia: { at: [18.99, 50.28], side: 'l', pl_: 1, en: "Katowice and Chorzów", pl: "Katowice i Chorzów" },
   krakow: { at: [19.94, 50.06], side: 'lb', pl_: 1, en: "Kraków", pl: "Kraków" },
-  stezyca: { at: [22.31, 49.34], side: 'l', pl_: 1, en: "Stężnica", pl: "Stężnica" },
-  unknown: { at: [15.4, 55.05], side: 'r', pl_: 1, en: "Location to be added", pl: "Miejsce do uzupełnienia" },
+  stezyca: { at: [22.31, 49.34], side: 'r', pl_: 1, en: "Stężnica", pl: "Stężnica" },
+  unknown: { at: [15.4, 55.05], side: 'l', pl_: 1, en: "Location to be added", pl: "Miejsce do uzupełnienia" },
 };
 export const WORKS = [
   { p: 'mexico', id: 'phish', credit: DTC, photos: [{ f: 'phish-1-v2' }, { f: 'phish-2-v2' }],

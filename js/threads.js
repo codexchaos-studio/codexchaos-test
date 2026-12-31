@@ -1,7 +1,7 @@
 // One set of threads, four states: chaos -> Phi -> map of works -> chaos again.
 import * as THREE from './vendor/three.module.min.js';
 import { LAND, POLAND } from './geo.js';
-import { WORKS, PLACES } from './content.js?v=4';
+import { WORKS, PLACES } from './content.js?v=5';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -10,9 +10,9 @@ const TAU = Math.PI * 2, clamp = THREE.MathUtils.clamp, ease = t => t * t * (3 -
 const GDANSK = [18.65, 54.35], K = 3.2 / 180;                 // map units per degree
 const onMap = ([lon, lat], z = 0) => V(lon * K, lat * K, z);
 // view presets: centre of the picture and zoom
-const VIEWS = { world: { c: [12, 22], zoom: 1 }, poland: { c: [19.2, 52.1], zoom: 15 } };
+const VIEWS = { world: { c: [12, 22], zoom: 1 }, poland: { c: [19.2, 52.5], zoom: 12.5 } };
 
-export function start({ canvas, phiSlot, mapSlot, about }) {
+export function start({ canvas, phiSlot, mapSlot, works, about }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setClearColor(0x000000, 1);
@@ -63,7 +63,7 @@ export function start({ canvas, phiSlot, mapSlot, about }) {
         vec4 v = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * v;
         float loose = max((1. - f) * (1. - m), c);
         a = mix(.2 + .1 * breath, .15 + .33 * seed, loose);
-        a = mix(a, (hot < -.5 ? .13 : (abs(dest - hot) < .5 ? .32 : .04)) * (1. - far * close) * (1. - .5 * close), m * (1. - c));
+        a = mix(a, (hot < -.5 ? .13 : (abs(dest - hot) < .5 ? .32 : .04)) * (1. - far * close) * (1. - .7 * close), m * (1. - c));
         // loose threads glow in the UV colours of the installations, tight ones turn gold
         float k = fract(seed * 47.);
         vec3 gold = mix(vec3(.91,.72,.29), vec3(1.,.93,.76), seed * seed);
@@ -126,7 +126,7 @@ export function start({ canvas, phiSlot, mapSlot, about }) {
     const hero = document.getElementById('top').getBoundingClientRect();
     const targets = [
       still ? 1 : clamp(-hero.top / (hero.height - H) * 1.25, 0, 1),
-      clamp((H * .95 - mb.top) / (H * .7), 0, 1),
+      clamp((H * .6 - works.getBoundingClientRect().top) / (H * .5), 0, 1),
       clamp((H * .9 - ab.top) / (H * .8), 0, 1)];
     [u.toForm, u.toMap, u.toChaos].forEach((x, i) => { x.value += (targets[i] - x.value) * (snap || still ? 1 : 1 - Math.exp(-dt * 7)); });
     u.alpha.value = 1 - .62 * ease(u.toChaos.value);
@@ -138,8 +138,13 @@ export function start({ canvas, phiSlot, mapSlot, about }) {
 
     // map: fly towards the goal
     const k = snap || still ? 1 : 1 - Math.exp(-dt * 3.4);
-    view.x += (goal.c[0] - view.x) * k; view.y += (goal.c[1] - view.y) * k; view.z += (Math.log(goal.zoom) - view.z) * k;
+    view.z += (Math.log(goal.zoom) - view.z) * k;
     p.copy(centre(mb)); const zoom = Math.exp(view.z), fit = Math.min(mb.width / W * vw / 4.5, mb.height / H * vh / 2.3) * zoom;
+    if (goal.pin) {                                           // zoom around the pointer: the place stays under it
+      const X = ((goal.pin[0] + mb.left) / W - .5) * vw, Y = (.5 - (goal.pin[1] + mb.top) / H) * vh, tilt = Math.sin(.62);
+      const dy = (Y - p.y) / (Math.cos(.62) - Y * tilt / 8), dx = X * (1 + tilt * dy / 8) - p.x;
+      view.x = goal.c[0] - dx / (K * fit); view.y = goal.c[1] - dy / (K * fit);
+    } else { view.x += (goal.c[0] - view.x) * k; view.y += (goal.c[1] - view.y) * k; }
     u.mapM.value.makeTranslation(p.x, p.y, 0).multiply(m1.makeRotationX(-.62))
       .multiply(m2.makeScale(fit, fit, fit)).multiply(m1.makeTranslation(-view.x * K, -view.y * K, 0));
     mapGroup.matrix.copy(u.mapM.value); mapGroup.matrixWorldNeedsUpdate = true;
@@ -154,7 +159,8 @@ export function start({ canvas, phiSlot, mapSlot, about }) {
   (function loop() { requestAnimationFrame(loop); if (!document.hidden) step(Math.min(clock.getDelta(), .05)); })();
 
   return {
-    look(name) { goal = { ...VIEWS[name] }; if (name === 'poland' && W < 821) goal.zoom *= 1.45; },
+    look(name) { goal = { ...VIEWS[name] }; if (name === 'poland' && W < 821) goal.zoom *= 1.7; },
+    near(id, pin) { const p = PLACES[id]; goal = { c: p.at, zoom: p.pl_ ? 16 : 3.4, pin }; },   // a closer look, with the surroundings still visible
     dive(id) { const p = PLACES[id]; goal = { c: p.at, zoom: p.pl_ ? 90 : 24 }; },
     light(id) { u.hot.value = ids.indexOf(id); },
     set onFrame(f) { onFrame = f; },
