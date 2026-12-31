@@ -1,4 +1,4 @@
-import { WORKS, PLACES, T } from './content.js?v=4';
+import { WORKS, PLACES, T } from './content.js?v=5';
 const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 let lang = 'en'; try { lang = localStorage.getItem('lang') === 'pl' ? 'pl' : 'en'; } catch {}
@@ -11,20 +11,48 @@ for (const [id, place] of Object.entries(PLACES)) {
   const mine = WORKS.map((w, i) => [w, i]).filter(([w]) => w.p === id), lead = mine.find(([w]) => w.photos[0])[0];
   const b = el('button', 'row'), li = el('li'); b.append(thumb(lead.photos[0]), el('span', 'name'));
   b.onclick = () => show(mine[0][1]); hover(b, id); place.row = b; li.append(b); list.append(li);
-  const m = el('button', 'mark'); m.append(el('span')); m.onclick = () => show(mine[0][1]); hover(m, id); m.tabIndex = -1;
+  const m = el('button', 'mark'); m.append(el('span')); m.onclick = () => show(mine[0][1]); m.tabIndex = -1;
   m.dataset.side = place.side; if (mine.length === 1 && place.pl_) m.classList.add('minor'); labels.append(m);
-  marks.push({ e: m, at: place.at, level: place.pl_ ? 'poland' : 'world', place, n: mine.length });
+  marks.push({ e: m, id, at: place.at, level: place.pl_ ? 'poland' : 'world', place, n: mine.length });
 }
 const pl = el('button', 'mark'); pl.dataset.side = 'rb'; pl.append(el('span')); pl.onclick = () => go('poland'); pl.tabIndex = -1; labels.append(pl);
 marks.push({ e: pl, at: [19.2, 51.6], level: 'world', n: WORKS.filter(w => PLACES[w.p].pl_).length });
 const back = $('#world'); back.onclick = () => go('world');
 const home = id => PLACES[id].pl_ ? 'poland' : 'world';
 function hover(b, id) {
-  const on = () => { stage?.light(id); go(home(id)); }, off = () => stage?.light('');
+  const on = () => { if (!quiet) near(id); };
   b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') on(); }); b.addEventListener('focus', on);
-  b.addEventListener('pointerleave', off); b.addEventListener('blur', off);
+  b.addEventListener('pointerleave', () => away(180)); b.addEventListener('blur', () => away(180));
 }
 function go(l) { level = l; stage?.look(l); back.hidden = l === 'world'; }
+
+// Pointing at a place brings the map closer, pointing away sends it back to the whole world.
+let quiet = false, leaving = 0, settled = 0, wait = 0, wish = null, target = '', last = [0, 0];
+const map = $('#map'), works = $('#works');
+function stay() { clearTimeout(leaving); leaving = 0; }
+function away(ms) { if (!leaving && open < 0) leaving = setTimeout(() => { leaving = 0; target = ''; stage?.light(''); go('world'); }, ms); }
+function near(id, pin) {
+  stay(); if (target === id || open > -1) return;
+  if (level !== home(id) || !target) settled = performance.now() + 700;
+  target = id; level = home(id); back.hidden = true; stage?.light(id); stage?.near(id, pin);
+}
+// On the map the marks move while it zooms, so only real pointer movement counts, and there is some slack around the marks.
+map.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || Math.hypot(e.clientX - last[0], e.clientY - last[1]) < 2) return;
+  last = [e.clientX, e.clientY];
+  const b = map.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, dist = m => m.xy ? Math.hypot(m.xy[0] - x, m.xy[1] - y) : 1e9;
+  const shown = marks.filter(m => m.e.classList.contains('on')).sort((p, q) => dist(p) - dist(q));
+  const hit = dist(shown[0] ?? {}) < 16 ? shown[0] : shown.find(m => m.e.contains(e.target));
+  if (target && performance.now() < settled && hit?.id !== target) return stay();   // still flying: neighbours slide under the pointer
+  if (hit !== wish) { wish = hit; clearTimeout(wait); if (hit) wait = setTimeout(() => {   // a short rest on a mark, so crossing one on the way does nothing
+    if (hit.id) near(hit.id, hit.xy); else if (target !== 'poland') { stay(); target = 'poland'; settled = performance.now() + 900; go('poland'); }
+  }, 120); }
+  if (hit) return stay();
+  if (!target) return;
+  const close = target === 'poland' ? marks.filter(m => m.level === 'poland') : marks.filter(m => m.id === target);
+  if (close.some(m => dist(m) < (target === 'poland' ? 110 : 45))) stay(); else away(target === 'poland' ? 450 : 200);
+});
+map.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { clearTimeout(wait); wish = null; away(180); } });
 
 // ---------- language
 function speak(l) {
@@ -74,12 +102,12 @@ function fill(i) {
 let timer;
 function show(i) {
   const first = open < 0; open = i; const w = WORKS[i];
-  go(home(w.p)); stage?.dive(w.p); stage?.light(w.p);
+  stay(); clearTimeout(wait); wish = null; target = ''; go(home(w.p)); stage?.dive(w.p); stage?.light(w.p);
   if (location.hash !== '#' + w.id) history.replaceState(null, '', '#' + w.id);
   clearTimeout(timer);
   timer = setTimeout(() => { fill(i); if (!box.open) { box.showModal(); mark(); } }, first && stage && !still ? 850 : 0);
 }
-box.addEventListener('close', () => { const w = WORKS[open]; open = -1; stage?.light(''); go(home(w.p)); history.replaceState(null, '', '#works'); PLACES[w.p].row.focus({ preventScroll: true }); });
+box.addEventListener('close', () => { const w = WORKS[open]; open = -1; stage?.light(''); go('world'); history.replaceState(null, '', '#works'); quiet = true; PLACES[w.p].row.focus({ preventScroll: true }); quiet = false; });
 $('#close').onclick = () => box.close();
 const turn = d => show((open + d + WORKS.length) % WORKS.length);
 $('#prev').onclick = () => turn(-1); $('#next').onclick = () => turn(1);
@@ -97,14 +125,16 @@ $('#copy').onclick = async e => {
 
 speak(lang); go('world');
 try {
-  const { start } = await import('./threads.js?v=3');
-  stage = start({ canvas: $('#stage'), phiSlot: $('#phi'), mapSlot: $('#map'), about: $('#about') });
+  const { start } = await import('./threads.js?v=4');
+  stage = start({ canvas: $('#stage'), phiSlot: $('#phi'), mapSlot: map, works, about: $('#about') });
   document.documentElement.classList.add('webgl');
-  stage.onFrame = ({ ready, project }) => {
+  stage.onFrame = ({ ready, zoom, project }) => {
+    works.classList.toggle('zoomed', zoom > 1.3);
     labels.style.opacity = open > -1 ? 0 : ready; labels.inert = ready < .6 || open > -1;
     if (ready > .01) for (const m of marks) {
-      const on = m.level === level; m.e.classList.toggle('on', on);
-      if (on) { const [x, y] = project(m.at); m.e.style.transform = `translate(${x}px,${y}px)`; }
+      let on = m.level === level;
+      if (on) { const [x, y] = m.xy = project(m.at); on = x > -5 && y > 24 && x < map.clientWidth + 5 && y < map.clientHeight; m.e.style.transform = `translate(${x}px,${y}px)`; }
+      m.e.classList.toggle('on', on); m.e.classList.toggle('hot', on && m.id === target);
     }
   };
 } catch (err) { console.warn('3D view unavailable, showing the list only', err); }
