@@ -1,4 +1,4 @@
-import { WORKS, PLACES, T } from './content.js?v=6';
+import { WORKS, PLACES, SETS, T } from './content.js?v=7';
 const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 let lang = 'en'; try { lang = localStorage.getItem('lang') === 'pl' ? 'pl' : 'en'; } catch {}
@@ -6,7 +6,7 @@ const thumb = p => Object.assign(el('img'), { src: `photos/${p.f}-s.webp`, alt: 
 let level = 'world', stage = null, open = -1;
 
 // ---------- the list (one round picture per place) and the labels on the map
-const list = $('#list'), labels = $('#labels'), marks = [];
+const list = $('#list'), labels = $('#labels'), marks = [], phi = $('#hub');
 for (const [id, place] of Object.entries(PLACES)) {
   const mine = WORKS.map((w, i) => [w, i]).filter(([w]) => w.p === id), lead = mine.find(([w]) => w.photos[0])[0];
   const b = el('button', 'row'), li = el('li'); b.append(thumb(lead.photos[0]), el('span', 'name'));
@@ -123,14 +123,24 @@ $('#copy').onclick = async e => {
   setTimeout(() => { b.textContent = T[lang].copy; }, 2200);
 };
 
+// ---------- colour sets to choose from (test version only)
+const sets = $('#sets'); let set = (+new URLSearchParams(location.search).get('kolory') || 1) - 1; if (!SETS[set]) set = 0;
+function paint(i) {
+  set = i; const c = SETS[i]; document.documentElement.style.setProperty('--line-c', c.line); document.documentElement.style.setProperty('--point', c.point);
+  stage?.paint(c.line); [...sets.querySelectorAll('button')].forEach((b, j) => b.setAttribute('aria-pressed', j === i));
+}
+SETS.forEach((c, i) => { const b = el('button', '', String(i + 1)); b.style.background = `linear-gradient(90deg, ${c.line} 50%, ${c.point} 50%)`; b.setAttribute('aria-label', `Zestaw ${i + 1}`); b.onclick = () => paint(i); sets.append(b); });
+paint(set);
+
 speak(lang); go('world');
 try {
-  const { start } = await import('./threads.js?v=5');
+  const { start } = await import('./threads.js?v=6');
   stage = start({ canvas: $('#stage'), phiSlot: $('#phi'), mapSlot: map, works, about: $('#about') });
-  document.documentElement.classList.add('webgl');
-  stage.onFrame = ({ ready, zoom, project }) => {
+  document.documentElement.classList.add('webgl'); paint(set);
+  stage.onFrame = ({ ready, zoom, hub, project }) => {
     works.classList.toggle('zoomed', zoom > 1.3);
     labels.style.opacity = open > -1 ? 0 : ready; labels.inert = ready < .6 || open > -1;
+    phi.style.transform = `translate(${hub[0]}px,${hub[1]}px)`;
     if (ready > .01) for (const m of marks) {
       let on = m.level === level;
       if (on) { const [x, y] = m.xy = project(m.at); on = x > -5 && y > 24 && x < map.clientWidth + 5 && y < map.clientHeight; m.e.style.transform = `translate(${x}px,${y}px)`; }

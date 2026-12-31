@@ -1,6 +1,13 @@
 // All texts and works live here. Photos: files in photos/, each with a small version ending in -s.webp.
 // PLACES: at = [longitude, latitude]; side: where the name sits next to its point (l/r = left/right, b = below); pl_: shown on the map of Poland.
 const DTC = 'DECODEtheCODE, Podolski & Basandowska', MB = 'Marta Basandowska';
+// Colour sets after Kandinsky's four pairs of opposites, for Marta to choose from. Keep one, drop the switch (#sets) after that.
+export const SETS = [
+  { line: '#4a83ff', point: '#ffd52e' },   // yellow and blue
+  { line: '#ff4336', point: '#35e07f' },   // red and green
+  { line: '#a066ff', point: '#ff8f1f' },   // orange and violet
+  { line: '#f4f1ea', point: '#ffc21f' },   // white and black, gold points
+];
 export const PLACES = {
   mexico: { at: [-87.07, 20.63], side: 'rb', en: "Riviera Maya", pl: "Riviera Maya" },
   shanghai: { at: [121.47, 31.23], side: 'l', en: "Shanghai", pl: "Szanghaj" },
@@ -55,8 +62,8 @@ export const WORKS = [
     en: { name: "Aurora Borealis", place: "Botanical garden, Vilnius, 2022", text: "An aurora made of hanging ribbons, for the Lumina light garden." },
     pl: { name: "Aurora Borealis", place: "Ogród Botaniczny, Wilno, 2022", text: "Zorza z wiszących wstążek, stworzona dla ogrodu świateł Lumina." } },
   { p: 'budapest', id: 'tunel', credit: MB, photos: [{ f: 'tunel-1' }, { f: 'tunel-2' }],
-    en: { name: "Tunnel", place: "Lumina Park, Budapest, 2024", text: "A walk-through tunnel laced with green and blue threads." },
-    pl: { name: "Tunel", place: "Lumina Park, Budapeszt, 2024", text: "Tunel do przejścia, opleciony zielonymi i niebieskimi nićmi." } },
+    en: { name: "Tunnel", place: "Lumina Park, Budapest", text: "A walk-through tunnel laced with green and blue threads." },
+    pl: { name: "Tunel", place: "Lumina Park, Budapeszt", text: "Tunel do przejścia, opleciony zielonymi i niebieskimi nićmi." } },
   { p: 'gdansk', id: 'navia', credit: DTC, photos: [{ f: 'navia-1' }],
     en: { name: "Navia", place: "Gdańsk, 2017", text: "Threads drawn into a fan, with a form in warm colours at its centre." },
     pl: { name: "Navia", place: "Gdańsk, 2017", text: "Nici zebrane w wachlarz, a w jego środku forma w ciepłych kolorach." } },
@@ -64,8 +71,8 @@ export const WORKS = [
     en: { name: "The way to the Rampart", place: "Wisłoujście Fortress, Gdańsk, 2024", text: "A string art form four metres wide, designed for the fortress." },
     pl: { name: "Dojście na Szaniec", place: "Twierdza Wisłoujście, Gdańsk, 2024", text: "Forma string art o szerokości czterech metrów, zaprojektowana dla twierdzy." } },
   { p: 'gdansk', id: 'owadokwiat', credit: MB, photos: [{ f: 'owadokwiat-1' }, { f: 'owadokwiat-2' }],
-    en: { name: "Insect flower", place: "Czudner Spot, Gdańsk, 2024", text: "Half insect, half flower: symmetrical forms of UV threads." },
-    pl: { name: "Owadokwiat", place: "Czudner Spot, Gdańsk, 2024", text: "Pół owad, pół kwiat: symetryczne formy z nici UV." } },
+    en: { name: "Insect flower", place: "Czudner Spot, Gdańsk", text: "Half insect, half flower: symmetrical forms of UV threads." },
+    pl: { name: "Owadokwiat", place: "Czudner Spot, Gdańsk", text: "Pół owad, pół kwiat: symetryczne formy z nici UV." } },
   { p: 'rekownica', id: 'unity-2023', credit: MB, photos: [{ f: 'unity-23-1' }, { f: 'unity-23-2' }],
     en: { name: "Unity 2023", place: "Unity Gathering, Rekownica, 2023", text: "A winged, symmetrical form of ribbons." },
     pl: { name: "Unity 2023", place: "Unity Gathering, Rekownica, 2023", text: "Skrzydlata, symetryczna forma ze wstążek." } },
@@ -196,7 +203,7 @@ export const T = {
     works: 'Works', about: 'About', contact: 'Contact', menu: 'Main menu', skip: 'Skip to works',
     pull: 'Scroll to pull the threads tight',
     line: 'Tens of thousands of threads, stretched between two points until chaos takes a form.',
-    mapHint: 'Every thread here starts in Gdańsk. Choose a place to step inside.',
+    mapHint: 'Every line leads to one work. Choose a place to step inside.',
     poland: 'Poland', world: 'Back to the world',
     aboutH: 'I draw in space with thread and light.',
     a1: 'I’m Marta Basandowska, an artist, scenographer and performer based in Gdańsk. On stage I’m Lilith Di. CODExCHAOS is my studio.',
@@ -212,7 +219,7 @@ export const T = {
     works: 'Realizacje', about: 'O mnie', contact: 'Kontakt', menu: 'Menu główne', skip: 'Przejdź do realizacji',
     pull: 'Przewiń, żeby naciągnąć nici',
     line: 'Dziesiątki tysięcy nici rozpiętych między dwoma punktami, aż chaos nabierze formy.',
-    mapHint: 'Każda nić na tej mapie zaczyna się w Gdańsku. Wybierz miejsce i wejdź do środka.',
+    mapHint: 'Każda linia prowadzi do jednej realizacji. Wybierz miejsce i wejdź do środka.',
     poland: 'Polska', world: 'Wróć do świata',
     aboutH: 'Rysuję w przestrzeni nicią i światłem.',
     a1: 'Nazywam się Marta Basandowska. Jestem artystką, scenografką i performerką z Gdańska, na scenie występuję jako Lilith Di. CODExCHAOS to moje studio.',

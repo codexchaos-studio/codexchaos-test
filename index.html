@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://codexchaos.com/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="phi.jpg">
-<link rel="stylesheet" href="css/site.css?v=6">
+<link rel="stylesheet" href="css/site.css?v=7">
 </head>
 <body>
 <canvas id="stage" aria-hidden="true"></canvas>
@@ -44,10 +44,10 @@
   <section id="works" aria-labelledby="worksH">
     <div class="intro">
       <h2 id="worksH" data-t="works">Works</h2>
-      <p class="hint" data-t="mapHint">Every thread here starts in Gdańsk. Choose a place to step inside.</p>
+      <p class="hint" data-t="mapHint">Every line leads to one work. Choose a place to step inside.</p>
       <ul id="list"></ul>
     </div>
-    <div id="map"><div id="labels"></div><button id="world" type="button" data-t="world" hidden>Back to the world</button></div>
+    <div id="map"><div id="labels"><svg id="hub" viewBox="-60 -90 120 180" aria-hidden="true"><g fill="none" stroke="#e8b84a" stroke-width="3.4"><circle cx="-13" r="47"/><circle cx="-13" r="38"/><circle cx="13" r="47"/><circle cx="13" r="38"/><path fill="#000" d="M-20-84h40v7q-14 1-14 14V63q0 13 14 14v7h-40v-7q14-1 14-14V-63q0-13-14-14z"/></g></svg></div><div id="sets" role="group" aria-label="Zestawy kolorów"><span>Kolory</span></div><button id="world" type="button" data-t="world" hidden>Back to the world</button></div>
   </section>
   <section id="about" aria-labelledby="aboutH">
     <h2 id="aboutH" data-t="aboutH">I draw in space with thread and light.</h2>
@@ -83,6 +83,6 @@
   </div>
 </dialog>
 <script>addEventListener('scroll', () => document.querySelector('header').classList.toggle('past', scrollY > innerHeight * 1.9), { passive: true });</script>
-<script type="module" src="js/site.js?v=6"></script>
+<script type="module" src="js/site.js?v=7"></script>
 </body>
 </html>

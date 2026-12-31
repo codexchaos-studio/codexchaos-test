@@ -59,12 +59,15 @@ html:not(.webgl) #phi { background: url(../phi.jpg) center / contain no-repeat; 
 #labels { position: absolute; inset: 0; opacity: 0; }
 .mark { position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden; }
 .mark.on { visibility: visible; }
-.mark::before { content: ""; position: absolute; width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: #fff3d0; box-shadow: 0 0 14px 3px var(--gold); }
+.mark::before { content: ""; position: absolute; width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: var(--point); box-shadow: 0 0 12px 1px color-mix(in srgb, var(--point) 70%, transparent); }
 .mark span { position: absolute; left: 2px; bottom: 6px; padding: .6rem .7rem .5rem; white-space: nowrap; font-weight: 400; line-height: 1.2; text-shadow: 0 0 6px #000, 0 0 3px #000, 0 0 12px #000; }
 .mark[data-side^="l"] span { left: auto; right: 2px; }
 .mark[data-side$="b"] span { bottom: auto; top: 6px; } .mark[data-side$="bb"] span { top: 19px; }
 .mark::after { content: ""; position: absolute; width: 26px; height: 26px; margin: -13px; }
-.mark:hover, .mark.hot { z-index: 1; } .mark:hover span, .mark.hot span { color: var(--gold); } .mark small { font-size: .8em; color: var(--gold); }
+.mark:hover, .mark.hot { z-index: 1; } .mark:hover span, .mark.hot span { color: var(--gold); } .mark small { font-size: .8em; color: var(--point); }
+#hub { position: absolute; left: -20px; top: -30px; width: 40px; height: 60px; overflow: visible; pointer-events: none; }
+#sets { position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: .55rem; color: var(--muted); font-size: .95rem; }
+#sets button { width: 44px; height: 44px; border-radius: 50%; color: #000; font-weight: 600; text-align: center; opacity: .75; transform: scale(.78); } #sets button[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 3px #000, 0 0 0 5px var(--text); }
 #world { position: absolute; right: 0; bottom: 0; min-height: 44px; color: var(--gold); text-decoration: underline; text-underline-offset: .3em; text-decoration-color: var(--line); }
 html:not(.webgl) #map { display: none; }
 
@@ -107,7 +110,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5
   #works { padding-top: 4.4rem; min-height: 0; } .intro { grid-template-columns: minmax(0, 1fr); } #works .hint { margin-top: .4rem; }
   #list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem .3rem; } .row img { width: 58px; height: 58px; } .row .name { font-size: .84rem; } .intro::before { opacity: 1; }
   .mark { font-size: .88rem; }
-  #map { flex: none; min-height: 0; height: 44vh; margin: .8rem calc(var(--pad) * -1) 1rem; } #world { right: var(--pad); }
+  #map { flex: none; min-height: 0; height: 44vh; margin: .8rem calc(var(--pad) * -1) 1rem; } #world { right: var(--pad); } #sets { left: var(--pad); } #sets button { width: 38px; height: 38px; } #hub { left: -15px; top: -22px; width: 30px; height: 45px; }
   .cols { grid-template-columns: minmax(0, 1fr); } #about { padding-top: 24vh; }
   #copy { display: flex; margin: .8rem 0 0; }
   #work[open] { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); } .info { padding-block: 1.2rem; max-height: 58dvh; justify-content: flex-start; } #more, #others { order: 1; } #others button { flex: none; } .mark.minor:not(:hover):not(.hot) span { display: none; } #others { flex-wrap: nowrap; overflow-x: auto; min-height: 48px; } .steps { margin-top: 1.2rem; }
