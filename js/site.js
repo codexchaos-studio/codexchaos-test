@@ -1,4 +1,4 @@
-import { WORKS, PLACES, LINE, T } from './content.js?v=9';
+import { WORKS, PLACES, LINE, T } from './content.js?v=10';
 const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 let lang = 'en'; try { lang = localStorage.getItem('lang') === 'pl' ? 'pl' : 'en'; } catch {}
@@ -15,7 +15,7 @@ for (const [id, place] of Object.entries(PLACES)) {
   m.dataset.side = place.side; if (mine.length === 1 && place.pl_) m.classList.add('minor'); labels.append(m);
   marks.push({ e: m, id, at: place.at, level: place.pl_ ? 'poland' : 'world', place, n: mine.length });
 }
-const pl = el('button', 'mark'); pl.dataset.side = 'rb'; pl.append(el('span')); pl.onclick = () => go('poland'); pl.tabIndex = -1; labels.append(pl);
+const pl = el('button', 'mark'); pl.onclick = () => go('poland'); pl.tabIndex = -1; labels.append(pl);
 marks.push({ e: pl, at: [19.2, 51.6], level: 'world', n: WORKS.filter(w => PLACES[w.p].pl_).length });
 const back = $('#world'); back.onclick = () => go('world');
 const home = id => PLACES[id].pl_ ? 'poland' : 'world';
@@ -60,7 +60,8 @@ function speak(l) {
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t[e.dataset.t]; });
   document.querySelectorAll('[data-label]').forEach(e => e.setAttribute('aria-label', t[e.dataset.label]));
   Object.values(PLACES).forEach(p => { p.row.lastChild.textContent = p[l]; });
-  marks.forEach(m => { const s = m.e.firstChild; s.textContent = m.place ? m.place[l] : t.poland; if (m.n > 1) s.append(' ', el('small', '', String(m.n))); });
+  marks.forEach(m => { const s = m.e.firstChild; if (!m.place) return m.e.setAttribute('aria-label', t.poland);   // the shared point of the Polish towns carries no name
+    s.textContent = m.place[l]; if (m.n > 1) s.append(' ', el('small', '', String(m.n))); });
   const b = $('#lang'); b.textContent = l === 'en' ? 'PL' : 'EN'; b.lang = l === 'en' ? 'pl' : 'en';
   b.setAttribute('aria-label', l === 'en' ? 'Polski' : 'English');
   if (open > -1) fill(open);
@@ -125,7 +126,7 @@ $('#copy').onclick = async e => {
 
 speak(lang); go('world');
 try {
-  const { start } = await import('./threads.js?v=8');
+  const { start } = await import('./threads.js?v=9');
   stage = start({ canvas: $('#stage'), phiSlot: $('#phi'), mapSlot: map, works, about: $('#about') });
   document.documentElement.classList.add('webgl'); stage.paint(LINE);
   stage.onFrame = ({ ready, zoom, shade, project }) => {
