@@ -1,17 +1,17 @@
 // All texts and works live here. Photos: files in photos/, each with a small version ending in -s.webp.
-// PLACES: at = [longitude, latitude]; pl_: shown on the map of Poland.
+// PLACES: at = [longitude, latitude]; pl_: shown on the map of Poland; land: the country whose border lights up (COUNTRIES in js/geo.js).
 // The CODExCHAOS colours (chosen by Marta 1.01.2027): gold, cobalt, UV violet, on black and warm indigo.
 // The colour of the map points is --point in css/site.css.
 export const LINE = '#2438ff';   // all map lines: one colour, cobalt
 export const WEB = { thin: '#e8b84a', wide: '#2438ff', violet: '#8f30f5', wash: '#170a3c' };   // the background web: fine threads, wide threads (half of each), the dark lit by the flood
 export const PLACES = {
-  mexico: { at: [-87.07, 20.63], en: "Riviera Maya", pl: "Riviera Maya" },
-  shanghai: { at: [121.47, 31.23], en: "Shanghai", pl: "Szanghaj" },
-  hongkong: { at: [114.17, 22.28], en: "Hong Kong", pl: "Hongkong" },
-  amsterdam: { at: [4.9, 52.37], en: "Amsterdam", pl: "Amsterdam" },
-  zurich: { at: [8.54, 47.37], en: "Zurich", pl: "Zurych" },
-  vilnius: { at: [25.28, 54.69], en: "Vilnius", pl: "Wilno" },
-  budapest: { at: [19.04, 47.5], en: "Budapest", pl: "Budapeszt" },
+  mexico: { at: [-87.07, 20.63], land: 'mx', en: "Riviera Maya", pl: "Riviera Maya" },
+  shanghai: { at: [121.47, 31.23], land: 'cn', en: "Shanghai", pl: "Szanghaj" },
+  hongkong: { at: [114.17, 22.28], land: 'cn', en: "Hong Kong", pl: "Hongkong" },
+  amsterdam: { at: [4.9, 52.37], land: 'nl', en: "Amsterdam", pl: "Amsterdam" },
+  zurich: { at: [8.54, 47.37], land: 'ch', en: "Zurich", pl: "Zurych" },
+  vilnius: { at: [25.28, 54.69], land: 'lt', en: "Vilnius", pl: "Wilno" },
+  budapest: { at: [19.04, 47.5], land: 'hu', en: "Budapest", pl: "Budapeszt" },
   gdansk: { at: [18.65, 54.35], pl_: 1, en: "Gdańsk", pl: "Gdańsk" },
   rekownica: { at: [18.12, 54.14], pl_: 1, en: "Rekownica", pl: "Rekownica" },   // the one in Kashubia, near Nowa Karczma
   trzcianka: { at: [16.46, 53.04], pl_: 1, en: "Trzcianka", pl: "Trzcianka" },

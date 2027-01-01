@@ -1,4 +1,4 @@
-import { WORKS, PLACES, T } from './content.js?v=16';
+import { WORKS, PLACES, T } from './content.js?v=17';
 const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 let lang = 'en'; try { lang = localStorage.getItem('lang') === 'pl' ? 'pl' : 'en'; } catch {}
@@ -40,11 +40,11 @@ function near(id, pin) {
 }
 // Pointing at a point on the map: the pictures of its works fly down from the list and settle in rings around it.
 let swarm = null;
-function seats(n, [x, y], size) {                              // places around the point that stay inside the map
+function seats(n, [x, y], size, turn) {                              // places around the point that stay inside the map
   const b = map.getBoundingClientRect(), half = size / 2 + 3, top = Math.max(0, 64 - b.top), low = Math.min(b.height + 16, innerHeight - b.top);
   const fits = ([u, v]) => x + u > half && x + u < b.width - half && y + v > top + half && y + v < low - half, got = [];
   for (let r = size * .95 + 26; got.length < n && r < 900; r += size + 8) {
-    const room = Math.floor(Math.PI * 2 * r / (size + 8)), ring = k => Array.from({ length: k }, (_, i) => { const a = i / k * Math.PI * 2 - Math.PI / 2; return [Math.cos(a) * r, Math.sin(a) * r]; });
+    const room = Math.floor(Math.PI * 2 * r / (size + 8)), ring = k => Array.from({ length: k }, (_, i) => { const a = i / k * Math.PI * 2 + (turn ? 1 : -1) * Math.PI / 2; return [Math.cos(a) * r, Math.sin(a) * r]; });
     const left = n - got.length, even = ring(Math.min(left, room));
     if (even.every(fits)) { got.push(...even); continue; }
     const free = ring(room * 2).filter(fits), apart = [];        // near an edge: only the part of the ring that fits
@@ -57,7 +57,7 @@ function gather(id, pin) {
   if (swarm?.id === id) return; fold();
   const mine = WORKS.map((w, i) => [w, i]).filter(([w]) => w.p === id), size = innerWidth < 821 ? 46 : mine.length > 8 ? 50 : 62;
   const box = el('div', 'swarm'), row = PLACES[id].row, r = row.firstChild.getBoundingClientRect(), b = map.getBoundingClientRect();
-  const from = `translate(${r.left + r.width / 2 - b.left - pin[0]}px,${r.top + r.height / 2 - b.top - pin[1]}px) scale(${r.width / size})`, spots = seats(mine.length, pin, size);
+  const from = `translate(${r.left + r.width / 2 - b.left - pin[0]}px,${r.top + r.height / 2 - b.top - pin[1]}px) scale(${r.width / size})`, spots = seats(mine.length, pin, size, pin[1] < 270 && Math.abs(PLACES[id].at[0] - 18.65) < 2);   // right under the Phi the first picture goes below the point
   box.style.setProperty('--size', size + 'px'); box.style.transform = `translate(${pin[0]}px,${pin[1]}px)`;
   const pics = mine.map(([w, i], k) => {
     const f = el('button', 'fly'); f.append(w.photos[0] ? thumb(w.photos[0]) : el('span', 'none', w[lang].name)); f.tabIndex = -1; f.setAttribute('aria-label', w[lang].name);
@@ -169,13 +169,13 @@ $('#copy').onclick = async e => {
 
 speak(lang); go('world');
 try {
-  const { start } = await import('./threads.js?v=20');
+  const { start } = await import('./threads.js?v=21');
   stage = start({ canvas: $('#stage'), phiSlot: $('#phi'), mapSlot: map, works, about: $('#about') });
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('webgl')));   // after the first picture is drawn
   stage.onFrame = ({ ready, zoom, shade, project }) => {
     works.classList.toggle('zoomed', zoom > 1.3);
     labels.style.opacity = open > -1 ? 0 : ready; labels.inert = ready < .6 || open > -1;
-    shadow.style.transform = `translate(${shade[0]}px,${shade[1]}px)`;
+    shadow.style.transform = `translate(${shade[0]}px,${shade[1]}px)`; shadow.style.visibility = shade[2] > 0 ? '' : 'hidden';
     if (swarm && ready < .5) { fold(); target = ''; stage.light(''); go('world'); }
     if (ready > .01) for (const m of marks) {
       let on = m.level === level || (level === 'poland' && !!m.id);   // in the view of Poland the lines abroad end at their points too

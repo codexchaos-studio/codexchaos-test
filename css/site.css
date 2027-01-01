@@ -65,7 +65,7 @@ nav a:hover, nav button:hover { color: var(--gold); }
 .mark::before { content: ""; position: absolute; width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: var(--point); box-shadow: 0 0 12px 1px color-mix(in srgb, var(--point) 70%, transparent); }
 .mark::after { content: ""; position: absolute; width: 26px; height: 26px; margin: -13px; }
 .mark::before { transition: background .2s, box-shadow .2s, transform .2s; }
-.mark:hover, .mark.hot { z-index: 1; } .mark:hover::before, .mark.hot::before { background: #fff; transform: scale(1.5); box-shadow: 0 0 0 3px var(--point), 0 0 26px 9px color-mix(in srgb, var(--point) 75%, transparent); }   /* the pointed-at place lights up */
+#works:not(.zoomed) .mark:hover, .mark.hot { z-index: 1; } #works:not(.zoomed) .mark:hover::before, .mark.hot::before { background: #fff; transform: scale(1.5); box-shadow: 0 0 0 3px var(--point), 0 0 26px 9px color-mix(in srgb, var(--point) 75%, transparent); }   /* the pointed-at place lights up */
 /* the pictures that fly from the list to a point */
 .swarm { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; }
 .fly { position: absolute; left: calc(var(--size) / -2); top: calc(var(--size) / -2); width: var(--size); height: var(--size); border-radius: 50%; opacity: 0; transition: transform .75s cubic-bezier(.3,.9,.25,1), opacity .3s; }
