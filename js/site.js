@@ -1,4 +1,4 @@
-import { WORKS, PLACES, LINE, T } from './content.js?v=13';
+import { WORKS, PLACES, LINE, T } from './content.js?v=14';
 const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 let lang = 'en'; try { lang = localStorage.getItem('lang') === 'pl' ? 'pl' : 'en'; } catch {}
@@ -169,7 +169,7 @@ $('#copy').onclick = async e => {
 
 speak(lang); go('world');
 try {
-  const { start } = await import('./threads.js?v=16');
+  const { start } = await import('./threads.js?v=17');
   stage = start({ canvas: $('#stage'), phiSlot: $('#phi'), mapSlot: map, works, about: $('#about') });
   document.documentElement.classList.add('webgl'); stage.paint(LINE);
   stage.onFrame = ({ ready, zoom, shade, project }) => {
