@@ -1,0 +1,75 @@
+{
+ "nr": 7,
+ "data": "2027-02-09",
+ "podpis": "",
+ "pl": {
+  "tytul": "Zorza",
+  "miejsce": "Kraków, 2022",
+  "zajawka": "Kurtyny ze wstążek, które w UV świecą jak zorza.",
+  "tekst": [
+   "Kurtyny ze wstążek, które w UV świecą jak zorza.",
+   "Wstążki wiszą pod dachem w kilku grupach. Dolna krawędź faluje, więc całość wygląda, jakby się poruszała.",
+   "Niebieski, turkus, zieleń. Reszta jest ciemnością."
+  ]
+ },
+ "en": {
+  "tytul": "Aurora",
+  "miejsce": "Kraków, 2022",
+  "zajawka": "Ribbon curtains that glow like the northern lights under UV.",
+  "tekst": [
+   "Ribbon curtains that glow like the northern lights under UV.",
+   "The ribbons hang under the roof in several groups. Their lower edge is a wave, so the whole thing seems to move.",
+   "Blue, turquoise, green. The rest is darkness."
+  ]
+ },
+ "zdjecia": [
+  {
+   "plik": "01",
+   "pl": "Zorza, cała hala",
+   "en": "Aurora, the whole hall",
+   "fot": "",
+   "w": 2000,
+   "h": 1020
+  },
+  {
+   "plik": "02",
+   "pl": "Dwie grupy wstążek pod dachem",
+   "en": "Two groups of ribbons under the roof",
+   "fot": "",
+   "w": 2000,
+   "h": 1080
+  },
+  {
+   "plik": "03",
+   "pl": "Widok od dołu",
+   "en": "View from below",
+   "fot": "",
+   "w": 1080,
+   "h": 720
+  },
+  {
+   "plik": "04",
+   "pl": "Wstążki z bliska",
+   "en": "Ribbons up close",
+   "fot": "",
+   "w": 2000,
+   "h": 1323
+  },
+  {
+   "plik": "05",
+   "pl": "Detal: falująca krawędź",
+   "en": "Detail: the waving edge",
+   "fot": "",
+   "w": 1248,
+   "h": 1116
+  },
+  {
+   "plik": "06",
+   "pl": "Detal: największa kurtyna",
+   "en": "Detail: the largest curtain",
+   "fot": "",
+   "w": 2000,
+   "h": 1920
+  }
+ ]
+}

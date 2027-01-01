@@ -1,0 +1,99 @@
+{
+ "nr": 9,
+ "data": "2027-02-23",
+ "podpis": "DECODEtheCODE",
+ "pl": {
+  "tytul": "Liście",
+  "miejsce": "IAPM, Szanghaj, 2019",
+  "zajawka": "Liście z nici, które wyrosły w środku Szanghaju.",
+  "tekst": [
+   "Liście z nici, które wyrosły w środku Szanghaju.",
+   "Każdy liść to metalowa rama i kolorowe nici ułożone jak unerwienie. Stały parami w żywopłotach przy galerii IAPM.",
+   "Po zmroku ramy gasły, a nici zaczynały świecić. Za nimi miasto."
+  ]
+ },
+ "en": {
+  "tytul": "Leaves",
+  "miejsce": "IAPM, Shanghai, 2019",
+  "zajawka": "Leaves of thread that grew in the middle of Shanghai.",
+  "tekst": [
+   "Leaves of thread that grew in the middle of Shanghai.",
+   "Each leaf is a metal frame with coloured threads laid out like veins. They stood in pairs in the hedges by the IAPM mall.",
+   "After dark the frames went out and the threads began to glow. Behind them, the city."
+  ]
+ },
+ "zdjecia": [
+  {
+   "plik": "01",
+   "pl": "Liście wśród świateł, przy galerii IAPM",
+   "en": "Leaves among the lights by the IAPM mall",
+   "fot": "",
+   "w": 2000,
+   "h": 1500
+  },
+  {
+   "plik": "02",
+   "pl": "Para liści z bliska",
+   "en": "A pair of leaves up close",
+   "fot": "",
+   "w": 1462,
+   "h": 2000
+  },
+  {
+   "plik": "03",
+   "pl": "Liście i światła miasta",
+   "en": "Leaves and city lights",
+   "fot": "",
+   "w": 2000,
+   "h": 1500
+  },
+  {
+   "plik": "04",
+   "pl": "Rząd liści w żywopłocie",
+   "en": "A row of leaves in the hedge",
+   "fot": "",
+   "w": 2000,
+   "h": 1426
+  },
+  {
+   "plik": "05",
+   "pl": "Dwa liście, nocą",
+   "en": "Two leaves at night",
+   "fot": "",
+   "w": 1689,
+   "h": 2000
+  },
+  {
+   "plik": "06",
+   "pl": "Mniejszy liść w większym",
+   "en": "A smaller leaf inside a larger one",
+   "fot": "",
+   "w": 1536,
+   "h": 2000
+  },
+  {
+   "plik": "07",
+   "pl": "Liście o zmierzchu",
+   "en": "Leaves at dusk",
+   "fot": "",
+   "w": 1461,
+   "h": 2000
+  },
+  {
+   "plik": "08",
+   "pl": "Detal: krzyżujące się nici",
+   "en": "Detail: crossing threads",
+   "fot": "",
+   "w": 2000,
+   "h": 1500
+  },
+  {
+   "plik": "09",
+   "pl": "Detal: unerwienie",
+   "en": "Detail: the veins",
+   "fot": "",
+   "w": 1795,
+   "h": 2000
+  }
+ ]
+}

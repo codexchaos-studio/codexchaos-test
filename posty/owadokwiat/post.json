@@ -1,0 +1,75 @@
+{
+ "nr": 2,
+ "data": "2027-01-12",
+ "podpis": "",
+ "pl": {
+  "tytul": "Owadokwiat",
+  "miejsce": "Czudner Spot, Gdańsk",
+  "zajawka": "Pół owad, pół kwiat, cały z nici.",
+  "tekst": [
+   "Pół owad, pół kwiat, cały z nici.",
+   "Pośrodku forma z sercem, skrzydłami i płatkami. Po bokach dwa pąki, każdy rozpięty na własnej ramie.",
+   "Nici reagują na światło UV. Gdy gasną zwykłe lampy, ramy znikają i w ciemności zostaje sam rysunek."
+  ]
+ },
+ "en": {
+  "tytul": "Insectflower",
+  "miejsce": "Czudner Spot, Gdańsk",
+  "zajawka": "Half insect, half flower, all thread.",
+  "tekst": [
+   "Half insect, half flower, all thread.",
+   "In the middle a form with a heart, wings and petals. On both sides a bud, each strung on its own frame.",
+   "The threads react to UV light. When the ordinary lamps go out, the frames disappear and only the drawing stays in the dark."
+  ]
+ },
+ "zdjecia": [
+  {
+   "plik": "01",
+   "pl": "Owadokwiat na wprost",
+   "en": "Insectflower, front view",
+   "fot": "",
+   "w": 2000,
+   "h": 1500
+  },
+  {
+   "plik": "02",
+   "pl": "Całość: forma główna i dwa pąki po bokach",
+   "en": "The whole work: the main form and two buds",
+   "fot": "",
+   "w": 2000,
+   "h": 1450
+  },
+  {
+   "plik": "03",
+   "pl": "Detal: serce i skrzydła",
+   "en": "Detail: the heart and wings",
+   "fot": "",
+   "w": 1104,
+   "h": 990
+  },
+  {
+   "plik": "04",
+   "pl": "Detal: dolne płatki",
+   "en": "Detail: the lower petals",
+   "fot": "",
+   "w": 1560,
+   "h": 936
+  },
+  {
+   "plik": "05",
+   "pl": "Jeden z elementów w pracowni",
+   "en": "One of the elements in the studio",
+   "fot": "",
+   "w": 1260,
+   "h": 1512
+  },
+  {
+   "plik": "06",
+   "pl": "Płatek z bliska, jeszcze w dłoni",
+   "en": "A petal up close, still in the hand",
+   "fot": "",
+   "w": 2000,
+   "h": 1500
+  }
+ ]
+}

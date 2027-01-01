@@ -1,0 +1,107 @@
+{
+ "nr": 8,
+ "data": "2027-02-16",
+ "podpis": "DECODEtheCODE",
+ "pl": {
+  "tytul": "Phish",
+  "miejsce": "Riviera Maya, Meksyk, 2020",
+  "zajawka": "Bramy z nici na plaży, zbudowane na koncerty zespołu Phish.",
+  "tekst": [
+   "Bramy z nici na plaży, zbudowane na koncerty zespołu Phish.",
+   "Nici rozpięte na stalowych ramach łapią światło sceny i projekcje. Z każdą zmianą świateł brama wygląda inaczej.",
+   "Jedna stoi za drugą. Kto stanie na osi, widzi je wszystkie naraz, jedną w drugiej."
+  ]
+ },
+ "en": {
+  "tytul": "Phish",
+  "miejsce": "Riviera Maya, Mexico, 2020",
+  "zajawka": "String art gates on the beach, built for concerts by Phish.",
+  "tekst": [
+   "String art gates on the beach, built for concerts by Phish.",
+   "Threads stretched on steel frames catch the stage light and projections. The gate looks different with every change of light.",
+   "One stands behind another. From the centre line you see them all at once, one inside the other."
+  ]
+ },
+ "zdjecia": [
+  {
+   "plik": "01",
+   "pl": "Bramy na plaży nocą, obok podświetlona palma",
+   "en": "The gates on the beach at night beside a lit palm",
+   "fot": "",
+   "w": 2000,
+   "h": 1375
+  },
+  {
+   "plik": "02",
+   "pl": "Brama o zmierzchu",
+   "en": "The gate at dusk",
+   "fot": "",
+   "w": 2000,
+   "h": 1105
+  },
+  {
+   "plik": "03",
+   "pl": "Nici nad głową",
+   "en": "Threads overhead",
+   "fot": "",
+   "w": 2000,
+   "h": 1275
+  },
+  {
+   "plik": "04",
+   "pl": "Projekcje na niciach",
+   "en": "Projections on the threads",
+   "fot": "",
+   "w": 2000,
+   "h": 1350
+  },
+  {
+   "plik": "05",
+   "pl": "Bramy jedna w drugiej, nocą",
+   "en": "Gates one inside the other, at night",
+   "fot": "",
+   "w": 2000,
+   "h": 1229
+  },
+  {
+   "plik": "06",
+   "pl": "Ten sam widok o zmierzchu",
+   "en": "The same view at dusk",
+   "fot": "",
+   "w": 2000,
+   "h": 1097
+  },
+  {
+   "plik": "07",
+   "pl": "Róg konstrukcji",
+   "en": "Corner of the structure",
+   "fot": "",
+   "w": 2000,
+   "h": 1020
+  },
+  {
+   "plik": "08",
+   "pl": "Cały rząd bram",
+   "en": "The whole row of gates",
+   "fot": "",
+   "w": 2000,
+   "h": 653
+  },
+  {
+   "plik": "09",
+   "pl": "Przymiarka w pracowni",
+   "en": "A test in the studio",
+   "fot": "",
+   "w": 2000,
+   "h": 1500
+  },
+  {
+   "plik": "10",
+   "pl": "Detal: splot różowych i zielonych nici",
+   "en": "Detail: pink and green threads crossing",
+   "fot": "",
+   "w": 2000,
+   "h": 1714
+  }
+ ]
+}

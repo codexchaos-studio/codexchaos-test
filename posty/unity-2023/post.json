@@ -1,0 +1,107 @@
+{
+ "nr": 11,
+ "data": "2027-03-09",
+ "podpis": "",
+ "pl": {
+  "tytul": "Unity 2023",
+  "miejsce": "Unity Gathering, 2023",
+  "zajawka": "Skrzydlata forma ze wstążek, symetryczna jak coś, co żyje.",
+  "tekst": [
+   "Skrzydlata forma ze wstążek, symetryczna jak coś, co żyje.",
+   "Wisi pośrodku, a od niej wstążki biegną na wszystkie strony. Trzymają ją i jednocześnie są jej skrzydłami.",
+   "Zieleń i błękit w świetle UV. Z boku okazuje się przestrzenna i robi się z niej zupełnie inne stworzenie."
+  ]
+ },
+ "en": {
+  "tytul": "Unity 2023",
+  "miejsce": "Unity Gathering, 2023",
+  "zajawka": "A winged form of ribbons, symmetrical like something alive.",
+  "tekst": [
+   "A winged form of ribbons, symmetrical like something alive.",
+   "It hangs in the middle and ribbons run from it in every direction. They hold it up and are its wings at the same time.",
+   "Green and blue under UV light. Seen from the side it turns out to be three-dimensional and becomes a different creature."
+  ]
+ },
+ "zdjecia": [
+  {
+   "plik": "01",
+   "pl": "Cała forma ze skrzydłami",
+   "en": "The whole form with its wings",
+   "fot": "",
+   "w": 2000,
+   "h": 1500
+  },
+  {
+   "plik": "02",
+   "pl": "Forma na wprost",
+   "en": "The form, front view",
+   "fot": "",
+   "w": 1500,
+   "h": 2000
+  },
+  {
+   "plik": "03",
+   "pl": "Forma w świetle UV",
+   "en": "The form under UV light",
+   "fot": "",
+   "w": 1500,
+   "h": 2000
+  },
+  {
+   "plik": "04",
+   "pl": "Widok z boku",
+   "en": "Side view",
+   "fot": "",
+   "w": 2000,
+   "h": 1500
+  },
+  {
+   "plik": "05",
+   "pl": "Skrzydła od dołu",
+   "en": "The wings from below",
+   "fot": "",
+   "w": 1800,
+   "h": 1920
+  },
+  {
+   "plik": "06",
+   "pl": "Forma w ciemności",
+   "en": "The form in the dark",
+   "fot": "",
+   "w": 1500,
+   "h": 2000
+  },
+  {
+   "plik": "07",
+   "pl": "Środek świeci najmocniej",
+   "en": "The centre glows brightest",
+   "fot": "",
+   "w": 1500,
+   "h": 2000
+  },
+  {
+   "plik": "08",
+   "pl": "Wstążki rozpięte na boki",
+   "en": "Ribbons stretched to the sides",
+   "fot": "",
+   "w": 2000,
+   "h": 1500
+  },
+  {
+   "plik": "09",
+   "pl": "Ta sama forma w ciepłym świetle",
+   "en": "The same form in warm light",
+   "fot": "",
+   "w": 1500,
+   "h": 2000
+  },
+  {
+   "plik": "10",
+   "pl": "Detal: środek formy",
+   "en": "Detail: the centre of the form",
+   "fot": "",
+   "w": 1560,
+   "h": 1429
+  }
+ ]
+}
