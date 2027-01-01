@@ -1,7 +1,9 @@
 // All texts and works live here. Photos: files in photos/, each with a small version ending in -s.webp.
 // PLACES: at = [longitude, latitude]; side: where the name sits next to its point (l/r = left/right, b = below); pl_: shown on the map of Poland.
-// Marta's colours for the map (31.12.2026): violet lines, yellow points. The point colour is --point in css/site.css.
-export const LINE = '#a066ff';
+// One range of colours for the whole page: blue and yellow (version of 1.01.2027; the map lines were violet #a066ff before).
+// The colour of the map points is --point in css/site.css.
+export const LINE = '#3f63ff';
+export const WEB = { thin: '#ffd52e', wide: '#2438ff', wash: '#0b0a3c' };   // the background web: fine threads, wide threads, the dark lit by the flood
 export const PLACES = {
   mexico: { at: [-87.07, 20.63], side: 'rb', en: "Riviera Maya", pl: "Riviera Maya" },
   shanghai: { at: [121.47, 31.23], side: 'l', en: "Shanghai", pl: "Szanghaj" },

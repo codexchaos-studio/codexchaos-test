@@ -1,7 +1,7 @@
-// One set of threads, four states: chaos -> Phi -> map of works -> chaos again.
+// A web of threads under moving light (after Marta's installation) -> Phi -> map of works -> the web again.
 import * as THREE from './vendor/three.module.min.js';
 import { LAND, POLAND } from './geo.js';
-import { WORKS, PLACES } from './content.js?v=11';
+import { WORKS, PLACES, WEB } from './content.js?v=12';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -20,6 +20,20 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, .1, 80);
   camera.position.z = 8;
 
+  // ---------- the web: threads stretched between knots, always the same composition
+  let dice = 11; const die = (a, b) => { dice = (dice * 16807) % 2147483647; return a + (b - a) * dice / 2147483647; };
+  const knots = Array.from({ length: 24 }, (_, i) => V((i % 6 - 2.5) * 1.9 + die(-.8, .8), (Math.floor(i / 6) - 1.5) * 1.75 + die(-.7, .7), die(-2.2, 1.4)));
+  const pins = Array.from({ length: 30 }, (_, i) => V(Math.cos(i / 30 * TAU) * 11, Math.sin(i / 30 * TAU) * 7, die(-3, 1)));   // out of the picture
+  const web = [];                                             // [from, to, 1 = the second, wider colour]
+  knots.forEach((k, i) => {
+    const mates = knots.map((q, j) => [q.distanceTo(k) * die(.7, 1.5), j]).sort((a, b) => a[0] - b[0]);
+    for (const [, j] of mates.slice(1, 5)) if (j > i) web.push([k, knots[j], 0]);
+    const out = pins.map(q => [q.distanceTo(k) * die(.6, 1.6), q]).sort((a, b) => a[0] - b[0]);
+    for (const [, q] of out.slice(0, 2)) { web.push([k, q, 0]); if (die(0, 1) < .3) web.push([k, q.clone().add(V(die(-.5, .5), die(-.5, .5), 0)), 0]); }   // some run in pairs
+  });
+  for (let i = 0; i < 11; i++) { const a = Math.floor(die(0, 30)); web.push([pins[a], pins[(a + 11 + Math.floor(die(0, 8))) % 30], 1]); }
+  const SWAY = `vec3 sway(vec3 p, float t, float narrow){ p.x *= narrow; float q = .16 * sin(t * .09), e = .07 * sin(t * .07 + 1.); p.xz = mat2(cos(q), -sin(q), sin(q), cos(q)) * p.xz; p.yz = mat2(cos(e), -sin(e), sin(e), cos(e)) * p.yz; return p; }`;
+
   // ---------- Phi, built the way string art is built: straight threads between nails
   const phi = [];                                             // pairs of points
   const NAILS = 170, SKIP = 33;                               // long chords leave the hollow of the ring open
@@ -34,9 +48,9 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
   const N = phi.length, ids = Object.keys(PLACES);
 
   const chaos = new Float32Array(N * 6), form = new Float32Array(N * 6), seed = new Float32Array(N * 2);
-  const ball = () => V(rnd(), rnd(), rnd()).normalize().multiplyScalar(10);
   for (let i = 0; i < N; i++) {
-    ball().toArray(chaos, i * 6); ball().toArray(chaos, i * 6 + 3);
+    const [a, b] = web[i % web.length], n = Math.floor(N / web.length), k = Math.floor(i / web.length) % n;   // each thread of the Phi starts as a piece of the web
+    a.clone().lerp(b, k / n).toArray(chaos, i * 6); a.clone().lerp(b, (k + 1) / n).toArray(chaos, i * 6 + 3);
     phi[i][0].toArray(form, i * 6); phi[i][1].toArray(form, i * 6 + 3);
     seed[i * 2] = seed[i * 2 + 1] = Math.random();
   }
@@ -45,32 +59,66 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
   attr('position', chaos, 3); attr('form', form, 3); attr('seed', seed, 1);
   const u = {
     toForm: { value: 0 }, toMap: { value: 0 }, toChaos: { value: 0 }, time: { value: 0 }, breath: { value: 0 },
-    formM: { value: new THREE.Matrix4() }, miniM: { value: new THREE.Matrix4() }, alpha: { value: 1 },
+    formM: { value: new THREE.Matrix4() }, miniM: { value: new THREE.Matrix4() }, narrow: { value: 1 }, thin: { value: new THREE.Color().setStyle(WEB.thin, THREE.LinearSRGBColorSpace) }, wide: { value: new THREE.Color().setStyle(WEB.wide, THREE.LinearSRGBColorSpace) },
   };
   const threads = new THREE.LineSegments(geo, new THREE.ShaderMaterial({
     uniforms: u, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `attribute vec3 form; attribute float seed;
-      uniform float toForm, toMap, toChaos, time, breath; uniform mat4 formM, miniM; varying float a; varying vec3 col;
+      uniform float toForm, toMap, toChaos, time, breath, narrow; uniform vec3 thin, wide; uniform mat4 formM, miniM; varying float a; varying vec3 col;
+      ${SWAY}
       float st(float t){ return smoothstep(0., 1., clamp(t * 1.7 - seed * .7, 0., 1.)); }
       void main(){
-        float f = st(toForm), m = st(toMap), c = st(toChaos), q = time * .05;
-        vec3 w = position; w.xz = mat2(cos(q), -sin(q), sin(q), cos(q)) * w.xz;
+        float f = st(toForm), m = st(toMap), c = st(toChaos);
+        vec3 w = sway(position, time, narrow);
         // on the way to the map the big Phi shrinks into the small one, which then hands over to the solid logo
         vec3 p = mix(mix(mix(w, (formM * vec4(form, 1.)).xyz, f), (miniM * vec4(form, 1.)).xyz, m), w, c);
         gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
         float loose = max((1. - f) * (1. - m), c);
-        a = mix(.2 + .1 * breath, .15 + .33 * seed, loose);
+        a = (.2 + .1 * breath) * (1. - smoothstep(.02, .3, loose));   // seen only once they close in on the Phi; the web is drawn separately
         a *= 1. - smoothstep(.55, 1., toMap) * (1. - c);
-        // loose threads glow in the UV colours of the installations, tight ones turn gold
-        float k = fract(seed * 47.);
-        vec3 gold = mix(vec3(.91,.72,.29), vec3(1.,.93,.76), seed * seed);
-        vec3 uv = k < .25 ? vec3(1.,.18,.5) : k < .5 ? vec3(.2,1.,.5) : k < .72 ? vec3(1.,.45,.12) : vec3(.4,.35,1.);
-        col = mix(gold, uv, loose * .85);
+        vec3 gold = mix(vec3(.91,.72,.29), vec3(1.,.93,.76), seed * seed), uv = fract(seed * 47.) < .8 ? thin : wide;
+        col = mix(gold, uv, loose);
       }`,
-    fragmentShader: `uniform float alpha; varying float a; varying vec3 col;
-      void main(){ gl_FragColor = vec4(col, a * alpha); }`,
+    fragmentShader: `varying float a; varying vec3 col;
+      void main(){ gl_FragColor = vec4(col, a); }`,
   }));
   threads.frustumCulled = false; scene.add(threads);
+
+  // The web in the dark: barely visible threads, glints of projected light running along them, and now and then a slow flood that lights it all.
+  const E = web.length, webA = new Float32Array(E * 12), webB = new Float32Array(E * 12), webK = new Float32Array(E * 16), webI = [];
+  web.forEach(([a, b, wide], e) => {
+    const sd = die(0, 1);
+    for (let v = 0; v < 4; v++) { a.toArray(webA, (e * 4 + v) * 3); b.toArray(webB, (e * 4 + v) * 3); webK.set([v >> 1, v & 1 ? 1 : -1, sd, wide], (e * 4 + v) * 4); }
+    webI.push(e * 4, e * 4 + 1, e * 4 + 2, e * 4 + 1, e * 4 + 3, e * 4 + 2);
+  });
+  const webGeo = new THREE.BufferGeometry(); webGeo.setIndex(webI);
+  for (const [n, a, k] of [['position', webA, 3], ['far', webB, 3], ['key', webK, 4]]) webGeo.setAttribute(n, new THREE.BufferAttribute(a, k));
+  const webU = { time: u.time, narrow: u.narrow, thin: u.thin, wide: u.wide, page: { value: new THREE.Vector2(1, 1) }, seen: { value: 1 }, flood: { value: 0 } };
+  const net = new THREE.Mesh(webGeo, new THREE.ShaderMaterial({
+    uniforms: webU, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    vertexShader: `attribute vec3 far; attribute vec4 key; uniform float time, narrow; uniform vec2 page; varying float along, d, sd, kind, lw;
+      ${SWAY}
+      void main(){
+        vec4 a = projectionMatrix * viewMatrix * vec4(sway(position, time, narrow), 1.), b = projectionMatrix * viewMatrix * vec4(sway(far, time, narrow), 1.);
+        vec4 p = key.x < .5 ? a : b; vec2 t = normalize((b.xy / b.w - a.xy / a.w) * page);
+        float pad = mix(5., 9., key.w); p.xy += vec2(-t.y, t.x) * key.y * pad * 2. / page * p.w;
+        gl_Position = p; d = key.y * pad * p.w; lw = p.w; along = key.x * distance(position, far) * lw; sd = key.z; kind = key.w;
+      }`,
+    fragmentShader: `uniform float time, seen, flood; uniform vec3 thin, wide; varying float along, d, sd, kind, lw;
+      float h(float n){ return fract(sin(n * 127.1) * 43758.5453); }
+      float noise(float x){ float i = floor(x), f = fract(x); return mix(h(i), h(i + 1.), f * f * (3. - 2. * f)); }
+      void main(){
+        float s = along / lw, px = abs(d / lw), way = sd < .5 ? 1. : -1., o = sd * 311.;
+        float run = smoothstep(.74, .9, noise(s * .8 + o - time * way * .55)) * smoothstep(.3, .7, noise(s * 3.1 + o * 2. + time * .7));   // longer strokes of light
+        float glint = smoothstep(.86, .97, noise(s * 5. + o * 3. - time * way * 1.9));                                                        // short sparks
+        float lit = .09 + .95 * max(run, glint * .9) + flood * (.42 + .4 * noise(s * .5 + o + time * .3));
+        float half_ = mix(.55, 1.25, kind), core = clamp((half_ + .7 - px) / .7, 0., 1.), halo = exp(-px * mix(.75, .42, kind)) * .28 * smoothstep(.15, .8, lit);
+        vec3 c = mix(thin, wide, kind); c = mix(c, vec3(1.), .3 * max(run, glint) * (1. - kind));
+        gl_FragColor = vec4(c, min(lit, 1.) * (core + halo) * seen);
+      }`,
+  }));
+  net.frustumCulled = false; scene.add(net);
+  const dark = new THREE.Color(0, 0, 0), wash = new THREE.Color(WEB.wash), sky = new THREE.Color();
 
   // ---------- one line per work: a smooth ribbon drawn in screen pixels, so it never breaks, bends or thins out at any zoom
   const L = WORKS.length, S = 140, ribbon = new Float32Array(L * (S + 1) * 6), rim = new Float32Array(L * (S + 1) * 2), glow = new Float32Array(L * (S + 1) * 2), heat = new Float32Array(L).fill(.8), idx = [];
@@ -183,7 +231,11 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
       clamp((H * .6 - works.getBoundingClientRect().top) / (H * .5), 0, 1),
       clamp((H * .9 - ab.top) / (H * .8), 0, 1)];
     [u.toForm, u.toMap, u.toChaos].forEach((x, i) => { x.value += (targets[i] - x.value) * (snap || still ? 1 : 1 - Math.exp(-dt * 7)); });
-    u.alpha.value = 1 - .62 * ease(u.toChaos.value);
+    // the flood: rises in about a second, fades over three, then the web rests in the dark
+    const beat = (t + 7.2) % 8.5, flood = still ? .45 : ease(clamp(beat / 1.1, 0, 1)) * (1 - ease(clamp((beat - 1.6) / 3.2, 0, 1)));
+    const atTop = 1 - ease(clamp(u.toForm.value / .85, 0, 1)), atEnd = ease(u.toChaos.value), seen = Math.max(atTop, atEnd * .36);   // quieter behind the text
+    webU.flood.value = flood; webU.seen.value = seen; webU.page.value.set(W, H); u.narrow.value = clamp(camera.aspect / 1.6, .6, 1.15); net.visible = seen > .01;
+    renderer.setClearColor(sky.copy(dark).lerp(wash, flood * seen), 1);
 
     // Phi: breathing keeps the few-millimetre rise
     p.copy(centre(pb)); const s = pb.height / H * vh / 2.75;
