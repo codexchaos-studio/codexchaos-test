@@ -52,17 +52,15 @@ html:not(.webgl) #phi { background: url(../phi.jpg) center / contain no-repeat; 
 .row img { width: 68px; height: 68px; object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); transition: box-shadow .2s; }
 .none { background: repeating-linear-gradient(62deg, var(--line) 0 1px, transparent 1px 6px); }
 .row .name { font-weight: 400; font-size: 1rem; text-shadow: 0 0 6px #000, 0 0 3px #000; transition: color .2s; }
-.row:hover .name, .row:focus-visible .name { color: var(--gold); } .row:hover img, .row:focus-visible img { box-shadow: 0 0 0 2px var(--gold); }
+.row:hover .name, .row:focus-visible .name, .row.hot .name { color: var(--gold); } .row:hover img, .row:focus-visible img, .row.hot img { box-shadow: 0 0 0 2px var(--gold); }
 #map { position: relative; flex: 1; min-height: 28rem; margin-top: .8rem; }
 #labels { position: absolute; inset: 0; opacity: 0; }
 .mark { position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden; }
 .mark.on { visibility: visible; }
 .mark::before { content: ""; position: absolute; width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: var(--point); box-shadow: 0 0 12px 1px color-mix(in srgb, var(--point) 70%, transparent); }
-.mark span { position: absolute; left: 2px; bottom: 6px; padding: .6rem .7rem .5rem; white-space: nowrap; font-weight: 400; line-height: 1.2; text-shadow: 0 0 6px #000, 0 0 3px #000, 0 0 12px #000; }
-.mark[data-side^="l"] span { left: auto; right: 2px; }
-.mark[data-side$="b"] span { bottom: auto; top: 6px; }
 .mark::after { content: ""; position: absolute; width: 26px; height: 26px; margin: -13px; }
-.mark:hover, .mark.hot { z-index: 1; } .mark:hover span, .mark.hot span { color: var(--gold); } .mark small { font-size: .8em; color: var(--point); }
+.mark::before { transition: background .2s, box-shadow .2s, transform .2s; }
+.mark:hover, .mark.hot { z-index: 1; } .mark:hover::before, .mark.hot::before { background: #fff; transform: scale(1.5); box-shadow: 0 0 0 3px var(--point), 0 0 26px 9px color-mix(in srgb, var(--point) 75%, transparent); }   /* the pointed-at place lights up */
 #shade { position: absolute; left: -46px; top: -15px; width: 92px; height: 30px; border-radius: 50%; background: radial-gradient(closest-side, rgba(240,185,60,.42), transparent); pointer-events: none; }   /* the glow the Phi throws on the map */
 #world { position: absolute; right: 0; bottom: 0; min-height: 44px; color: var(--gold); text-decoration: underline; text-underline-offset: .3em; text-decoration-color: var(--line); }
 html:not(.webgl) #map { display: none; }
@@ -105,11 +103,10 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5
   .title { letter-spacing: .05em; } .title .l { margin-right: -.05em; }
   #works { padding-top: 4.4rem; min-height: 0; } .intro { grid-template-columns: minmax(0, 1fr); } #works .hint { margin-top: .4rem; }
   #list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem .3rem; } .row img { width: 58px; height: 58px; } .row .name { font-size: .84rem; }
-  .mark { font-size: .88rem; }
   #map { flex: none; min-height: 0; height: 50vh; margin: .8rem calc(var(--pad) * -1) 1rem; } #world { right: var(--pad); }
   .cols { grid-template-columns: minmax(0, 1fr); } #about { padding-top: 24vh; }
   #copy { display: flex; margin: .8rem 0 0; }
-  #work[open] { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); } .info { padding-block: 1.2rem; max-height: 58dvh; justify-content: flex-start; } #more, #others { order: 1; } #others button { flex: none; } .mark.minor:not(:hover):not(.hot) span { display: none; } #others { flex-wrap: nowrap; overflow-x: auto; min-height: 48px; } .steps { margin-top: 1.2rem; }
+  #work[open] { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); } .info { padding-block: 1.2rem; max-height: 58dvh; justify-content: flex-start; } #more, #others { order: 1; } #others button { flex: none; } #others { flex-wrap: nowrap; overflow-x: auto; min-height: 48px; } .steps { margin-top: 1.2rem; }
   #close { left: 20px; right: auto; text-shadow: 0 0 6px #000, 0 0 3px #000; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } #top { height: 100vh; } .pull { display: none; } #work[open] { animation: none; } * { transition: none !important; } }

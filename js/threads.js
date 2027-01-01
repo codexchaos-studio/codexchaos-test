@@ -1,7 +1,7 @@
 // A web of threads under moving light (after Marta's installation) -> Phi -> map of works -> the web again.
 import * as THREE from './vendor/three.module.min.js';
 import { LAND, POLAND } from './geo.js';
-import { WORKS, PLACES, WEB } from './content.js?v=12';
+import { WORKS, PLACES, WEB } from './content.js?v=13';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -315,9 +315,9 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     grow = still ? 1 : clamp(grow + (u.toMap.value > .96 ? dt / 1.5 : -dt / .5), 0, 1); ribU.alpha.value = on; ribbons.visible = on > .01 && grow > 0;
     if (ribbons.visible) { const g = grow; grow = ease(g); drawLines(hx, hy + bob + tall * .52 + 6, dt, zoom); grow = g; }   // they start just under the foot of the Phi
     // the hand-over from the big Phi
-    const M = u.toMap.value, arrive = ease(clamp((M - .6) / .38, 0, 1)) * (1 - ease(u.toChaos.value));
-    u.gone.value = ease(clamp((M - .55) / .4, 0, 1));
-    dust.visible = M > .005 && M < .999; dustU.go.value = M; if (!still) airU.t.value += dt;
+    const go = u.toMap.value, arrive = ease(clamp((go - .6) / .38, 0, 1)) * (1 - ease(u.toChaos.value));
+    u.gone.value = ease(clamp((go - .55) / .4, 0, 1));
+    dust.visible = go > .005 && go < .999; dustU.go.value = go; if (!still) airU.t.value += dt;
     logo.visible = arrive > .01; gold.opacity = arrive;
     if (!still) { for (let i = 0; i < M; i++) { sp[i * 3 + 2] += speed[i] * dt; if (sp[i * 3 + 2] > 6) place(i, -40); } speckGeo.attributes.position.needsUpdate = true; }
     renderer.render(scene, camera);

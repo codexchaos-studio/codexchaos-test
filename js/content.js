@@ -1,30 +1,30 @@
 // All texts and works live here. Photos: files in photos/, each with a small version ending in -s.webp.
-// PLACES: at = [longitude, latitude]; side: where the name sits next to its point (l/r = left/right, b = below); pl_: shown on the map of Poland.
+// PLACES: at = [longitude, latitude]; pl_: shown on the map of Poland.
 // One range of colours for the whole page: blue and yellow (version of 1.01.2027; the map lines were violet #a066ff before).
 // The colour of the map points is --point in css/site.css.
 export const LINE = '#3f63ff';
 export const WEB = { thin: '#ffd52e', wide: '#2438ff', wash: '#0b0a3c' };   // the background web: fine threads, wide threads, the dark lit by the flood
 export const PLACES = {
-  mexico: { at: [-87.07, 20.63], side: 'rb', en: "Riviera Maya", pl: "Riviera Maya" },
-  shanghai: { at: [121.47, 31.23], side: 'l', en: "Shanghai", pl: "Szanghaj" },
-  hongkong: { at: [114.17, 22.28], side: 'lb', en: "Hong Kong", pl: "Hongkong" },
-  amsterdam: { at: [4.9, 52.37], side: 'l', en: "Amsterdam", pl: "Amsterdam" },
-  zurich: { at: [8.54, 47.37], side: 'lb', en: "Zurich", pl: "Zurych" },
-  vilnius: { at: [25.28, 54.69], side: 'r', en: "Vilnius", pl: "Wilno" },
-  budapest: { at: [19.04, 47.5], side: 'rb', en: "Budapest", pl: "Budapeszt" },
-  gdansk: { at: [18.65, 54.35], side: 'r', pl_: 1, en: "Gdańsk", pl: "Gdańsk" },
-  rekownica: { at: [18.12, 54.14], side: 'l', pl_: 1, en: "Rekownica", pl: "Rekownica" },   // the one in Kashubia, near Nowa Karczma
-  trzcianka: { at: [16.46, 53.04], side: 'l', pl_: 1, en: "Trzcianka", pl: "Trzcianka" },
-  warsaw: { at: [21.01, 52.23], side: 'rb', pl_: 1, en: "Warsaw", pl: "Warszawa" },
-  serock: { at: [21.07, 52.51], side: 'r', pl_: 1, en: "Serock", pl: "Serock" },
-  plock: { at: [19.7, 52.55], side: 'l', pl_: 1, en: "Płock", pl: "Płock" },
-  lodz: { at: [19.46, 51.77], side: 'r', pl_: 1, en: "Łódź", pl: "Łódź" },
-  pabianice: { at: [19.35, 51.66], side: 'rb', pl_: 1, en: "Pabianice", pl: "Pabianice" },
-  sieradz: { at: [18.73, 51.6], side: 'l', pl_: 1, en: "Sieradz", pl: "Sieradz" },
-  wroclaw: { at: [17.04, 51.11], side: 'l', pl_: 1, en: "Wrocław", pl: "Wrocław" },
-  silesia: { at: [18.99, 50.28], side: 'l', pl_: 1, en: "Katowice and Chorzów", pl: "Katowice i Chorzów" },
-  krakow: { at: [19.94, 50.06], side: 'lb', pl_: 1, en: "Kraków", pl: "Kraków" },
-  stezyca: { at: [22.31, 49.34], side: 'r', pl_: 1, en: "Stężnica", pl: "Stężnica" },
+  mexico: { at: [-87.07, 20.63], en: "Riviera Maya", pl: "Riviera Maya" },
+  shanghai: { at: [121.47, 31.23], en: "Shanghai", pl: "Szanghaj" },
+  hongkong: { at: [114.17, 22.28], en: "Hong Kong", pl: "Hongkong" },
+  amsterdam: { at: [4.9, 52.37], en: "Amsterdam", pl: "Amsterdam" },
+  zurich: { at: [8.54, 47.37], en: "Zurich", pl: "Zurych" },
+  vilnius: { at: [25.28, 54.69], en: "Vilnius", pl: "Wilno" },
+  budapest: { at: [19.04, 47.5], en: "Budapest", pl: "Budapeszt" },
+  gdansk: { at: [18.65, 54.35], pl_: 1, en: "Gdańsk", pl: "Gdańsk" },
+  rekownica: { at: [18.12, 54.14], pl_: 1, en: "Rekownica", pl: "Rekownica" },   // the one in Kashubia, near Nowa Karczma
+  trzcianka: { at: [16.46, 53.04], pl_: 1, en: "Trzcianka", pl: "Trzcianka" },
+  warsaw: { at: [21.01, 52.23], pl_: 1, en: "Warsaw", pl: "Warszawa" },
+  serock: { at: [21.07, 52.51], pl_: 1, en: "Serock", pl: "Serock" },
+  plock: { at: [19.7, 52.55], pl_: 1, en: "Płock", pl: "Płock" },
+  lodz: { at: [19.46, 51.77], pl_: 1, en: "Łódź", pl: "Łódź" },
+  pabianice: { at: [19.35, 51.66], pl_: 1, en: "Pabianice", pl: "Pabianice" },
+  sieradz: { at: [18.73, 51.6], pl_: 1, en: "Sieradz", pl: "Sieradz" },
+  wroclaw: { at: [17.04, 51.11], pl_: 1, en: "Wrocław", pl: "Wrocław" },
+  silesia: { at: [18.99, 50.28], pl_: 1, en: "Katowice and Chorzów", pl: "Katowice i Chorzów" },
+  krakow: { at: [19.94, 50.06], pl_: 1, en: "Kraków", pl: "Kraków" },
+  stezyca: { at: [22.31, 49.34], pl_: 1, en: "Stężnica", pl: "Stężnica" },
 };
 export const WORKS = [
   { p: 'mexico', id: 'phish', photos: [{ f: 'phish-1-v2' }, { f: 'phish-2-v2' }],

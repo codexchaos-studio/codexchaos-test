@@ -1,22 +1,22 @@
-import { WORKS, PLACES, LINE, T } from './content.js?v=12';
+import { WORKS, PLACES, LINE, T } from './content.js?v=13';
 const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 let lang = 'en'; try { lang = localStorage.getItem('lang') === 'pl' ? 'pl' : 'en'; } catch {}
 const thumb = p => Object.assign(el('img'), { src: `photos/${p.f}-s.webp`, alt: '', width: 72, height: 54 });
 let level = 'world', stage = null, open = -1;
 
-// ---------- the list (one round picture per place) and the labels on the map
+// ---------- the list (one round picture per place) and the points on the map
 const list = $('#list'), labels = $('#labels'), marks = [], shadow = $('#shade');
 for (const [id, place] of Object.entries(PLACES)) {
   const mine = WORKS.map((w, i) => [w, i]).filter(([w]) => w.p === id), lead = mine.find(([w]) => w.photos[0])[0];
   const b = el('button', 'row'), li = el('li'); b.append(thumb(lead.photos[0]), el('span', 'name'));
   b.onclick = () => show(mine[0][1]); hover(b, id); place.row = b; li.append(b); list.append(li);
-  const m = el('button', 'mark'); m.append(el('span')); m.onclick = () => show(mine[0][1]); m.tabIndex = -1;
-  m.dataset.side = place.side; if (mine.length === 1 && place.pl_) m.classList.add('minor'); labels.append(m);
-  marks.push({ e: m, id, at: place.at, level: place.pl_ ? 'poland' : 'world', place, n: mine.length });
+  const m = el('button', 'mark'); m.onclick = () => show(mine[0][1]); m.tabIndex = -1;
+  labels.append(m);
+  marks.push({ e: m, id, at: place.at, level: place.pl_ ? 'poland' : 'world', place });
 }
 const pl = el('button', 'mark'); pl.onclick = () => go('poland'); pl.tabIndex = -1; labels.append(pl);
-marks.push({ e: pl, at: [19.2, 51.6], level: 'world', n: WORKS.filter(w => PLACES[w.p].pl_).length });
+marks.push({ e: pl, at: [19.2, 51.6], level: 'world' });
 const back = $('#world'); back.onclick = () => go('world');
 const home = id => PLACES[id].pl_ ? 'poland' : 'world';
 function hover(b, id) {
@@ -60,8 +60,7 @@ function speak(l) {
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t[e.dataset.t]; });
   document.querySelectorAll('[data-label]').forEach(e => e.setAttribute('aria-label', t[e.dataset.label]));
   Object.values(PLACES).forEach(p => { p.row.lastChild.textContent = p[l]; });
-  marks.forEach(m => { const s = m.e.firstChild; if (!m.place) return m.e.setAttribute('aria-label', t.poland);   // the shared point of the Polish towns carries no name
-    s.textContent = m.place[l]; if (m.n > 1) s.append(' ', el('small', '', String(m.n))); });
+  marks.forEach(m => m.e.setAttribute('aria-label', m.place ? m.place[l] : t.poland));   // on the map only points: the names stand by the pictures
   const b = $('#lang'); b.textContent = l === 'en' ? 'PL' : 'EN'; b.lang = l === 'en' ? 'pl' : 'en';
   b.setAttribute('aria-label', l === 'en' ? 'Polski' : 'English');
   if (open > -1) fill(open);
@@ -126,7 +125,7 @@ $('#copy').onclick = async e => {
 
 speak(lang); go('world');
 try {
-  const { start } = await import('./threads.js?v=15');
+  const { start } = await import('./threads.js?v=16');
   stage = start({ canvas: $('#stage'), phiSlot: $('#phi'), mapSlot: map, works, about: $('#about') });
   document.documentElement.classList.add('webgl'); stage.paint(LINE);
   stage.onFrame = ({ ready, zoom, shade, project }) => {
@@ -134,9 +133,9 @@ try {
     labels.style.opacity = open > -1 ? 0 : ready; labels.inert = ready < .6 || open > -1;
     shadow.style.transform = `translate(${shade[0]}px,${shade[1]}px)`;
     if (ready > .01) for (const m of marks) {
-      let on = m.level === level || (level === 'poland' && m.id);   // in the view of Poland the lines abroad end at their points too
+      let on = m.level === level || (level === 'poland' && !!m.id);   // in the view of Poland the lines abroad end at their points too
       if (on) { const [x, y] = m.xy = project(m.at); on = x > -70 && y > 24 && x < map.clientWidth + 70 && y < map.clientHeight + 40; m.e.style.transform = `translate(${x}px,${y}px)`; }
-      m.e.classList.toggle('on', on); m.e.classList.toggle('hot', on && m.id === target);
+      m.e.classList.toggle('on', on); const hot = on && !!m.id && m.id === target; m.e.classList.toggle('hot', hot); m.place?.row.classList.toggle('hot', hot);
     }
   };
 } catch (err) { console.warn('3D view unavailable, showing the list only', err); }
