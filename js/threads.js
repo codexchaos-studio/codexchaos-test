@@ -1,7 +1,7 @@
 // A web of threads under moving light (after Marta's installation) -> Phi -> map of works -> the web again.
 import * as THREE from './vendor/three.module.min.js';
 import { LAND, POLAND } from './geo.js';
-import { WORKS, PLACES, WEB } from './content.js?v=14';
+import { WORKS, PLACES, WEB, LINES } from './content.js?v=15';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -64,12 +64,12 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
   attr('position', chaos, 3); attr('form', form, 3); attr('seed', seed, 1);
   const u = {
     toForm: { value: 0 }, toMap: { value: 0 }, toChaos: { value: 0 }, time: { value: 0 }, breath: { value: 0 },
-    formM: { value: new THREE.Matrix4() }, miniM: { value: new THREE.Matrix4() }, gone: { value: 0 }, narrow: { value: 1 }, slide: { value: 0 }, thin: { value: new THREE.Color().setStyle(WEB.thin, THREE.LinearSRGBColorSpace) }, wide: { value: new THREE.Color().setStyle(WEB.wide, THREE.LinearSRGBColorSpace) },
+    formM: { value: new THREE.Matrix4() }, miniM: { value: new THREE.Matrix4() }, gone: { value: 0 }, narrow: { value: 1 }, slide: { value: 0 }, thin: { value: new THREE.Color().setStyle(WEB.thin, THREE.LinearSRGBColorSpace) }, wide: { value: new THREE.Color().setStyle(WEB.wide, THREE.LinearSRGBColorSpace) }, violet: { value: new THREE.Color().setStyle(WEB.violet, THREE.LinearSRGBColorSpace) },
   };
   const threads = new THREE.LineSegments(geo, new THREE.ShaderMaterial({
     uniforms: u, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `attribute vec3 form; attribute float seed;
-      uniform float toForm, toChaos, gone, time, breath, narrow, slide; uniform vec3 thin, wide; uniform mat4 formM; varying float a; varying vec3 col;
+      uniform float toForm, toChaos, gone, time, breath, narrow, slide; uniform vec3 thin, wide, violet; uniform mat4 formM; varying float a; varying vec3 col;
       ${SWAY}
       float st(float t){ return smoothstep(0., 1., clamp(t * 1.7 - seed * .7, 0., 1.)); }
       void main(){
@@ -80,8 +80,8 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
         float loose = max(1. - f, c);
         a = (.2 + .1 * breath) * (1. - smoothstep(.02, .3, loose));   // seen only once they close in on the Phi; the web is drawn separately
         a *= 1. - gone;
-        vec3 gold = mix(vec3(.91,.72,.29), vec3(1.,.93,.76), seed * seed), uv = fract(seed * 47.) < .8 ? thin : wide;
-        col = mix(gold, uv, loose);
+        vec3 gold = mix(vec3(.91,.72,.29), vec3(1.,.93,.76), seed * seed), free = fract(seed * 47.) < .8 ? thin : fract(seed * 91.) < .5 ? wide : violet;
+        col = mix(gold, free, loose);
       }`,
     fragmentShader: `varying float a; varying vec3 col;
       void main(){ gl_FragColor = vec4(col, a); }`,
@@ -97,7 +97,7 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
   });
   const webGeo = new THREE.BufferGeometry(); webGeo.setIndex(webI);
   for (const [n, a, k] of [['position', webA, 3], ['far', webB, 3], ['key', webK, 4]]) webGeo.setAttribute(n, new THREE.BufferAttribute(a, k));
-  const webU = { time: u.time, narrow: u.narrow, slide: u.slide, thin: u.thin, wide: u.wide, page: { value: new THREE.Vector2(1, 1) }, seen: { value: 1 }, flood: { value: 0 } };
+  const webU = { time: u.time, narrow: u.narrow, slide: u.slide, thin: u.thin, wide: u.wide, violet: u.violet, page: { value: new THREE.Vector2(1, 1) }, seen: { value: 1 }, flood: { value: 0 } };
   const net = new THREE.Mesh(webGeo, new THREE.ShaderMaterial({
     uniforms: webU, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
     vertexShader: `attribute vec3 far; attribute vec4 key; uniform float time, narrow, slide; uniform vec2 page; varying float along, d, sd, kind, lw;
@@ -108,7 +108,7 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
         float pad = mix(5., 9., key.w); p.xy += vec2(-t.y, t.x) * key.y * pad * 2. / page * p.w;
         gl_Position = p; d = key.y * pad * p.w; lw = p.w; along = key.x * distance(position, far) * lw; sd = key.z; kind = key.w;
       }`,
-    fragmentShader: `uniform float time, seen, flood; uniform vec3 thin, wide; varying float along, d, sd, kind, lw;
+    fragmentShader: `uniform float time, seen, flood; uniform vec3 thin, wide, violet; varying float along, d, sd, kind, lw;
       float h(float n){ return fract(sin(n * 127.1) * 43758.5453); }
       float noise(float x){ float i = floor(x), f = fract(x); return mix(h(i), h(i + 1.), f * f * (3. - 2. * f)); }
       void main(){
@@ -117,7 +117,7 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
         float glint = smoothstep(.86, .97, noise(s * 5. + o * 3. - time * way * 1.9));                                                        // short sparks
         float lit = .25 + .75 * max(run, glint * .9) + flood * (.26 + .4 * noise(s * .5 + o + time * .3));
         float half_ = mix(.55, 1.25, kind), core = clamp((half_ + .7 - px) / .7, 0., 1.), halo = exp(-px * mix(.75, .42, kind)) * .28 * smoothstep(.15, .8, lit);
-        vec3 c = mix(thin, wide, kind); c = mix(c, vec3(1.), .3 * max(run, glint) * (1. - kind));
+        vec3 c = mix(thin, fract(sd * 57.) < .5 ? wide : violet, kind); c = mix(c, vec3(1.), .3 * max(run, glint) * (1. - kind));
         gl_FragColor = vec4(c, min(lit, 1.) * (core + halo) * seen);
       }`,
   }));
@@ -125,20 +125,21 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
   const dark = new THREE.Color(0, 0, 0), wash = new THREE.Color(WEB.wash), sky = new THREE.Color();
 
   // ---------- one line per work: a smooth ribbon drawn in screen pixels, so it never breaks, bends or thins out at any zoom
-  const L = WORKS.length, S = 140, ribbon = new Float32Array(L * (S + 1) * 6), rim = new Float32Array(L * (S + 1) * 2), glow = new Float32Array(L * (S + 1) * 2), heat = new Float32Array(L).fill(.8), idx = [];
+  const L = WORKS.length, S = 140, ribbon = new Float32Array(L * (S + 1) * 6), rim = new Float32Array(L * (S + 1) * 2), glow = new Float32Array(L * (S + 1) * 2), heat = new Float32Array(L).fill(.8), tint = new Float32Array(L * (S + 1) * 6), idx = [];
+  const tints = LINES.map(c => new THREE.Color().setStyle(c, THREE.LinearSRGBColorSpace));
   const lines = WORKS.map((w, n) => {
     const mates = WORKS.filter(x => x.p === w.p), j = mates.indexOf(w) - (mates.length - 1) / 2;
-    for (let i = 0; i <= S; i++) { const v = (n * (S + 1) + i) * 2; rim[v] = 1; rim[v + 1] = -1; if (i < S) idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2); }
+    for (let i = 0; i <= S; i++) { const v = (n * (S + 1) + i) * 2; rim[v] = 1; rim[v + 1] = -1; tints[n % tints.length].toArray(tint, v * 3); tints[n % tints.length].toArray(tint, v * 3 + 3); if (i < S) idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2); }
     const pl = WORKS.filter(x => PLACES[x.p].pl_), fan = PLACES[w.p].pl_ ? (pl.indexOf(w) - (pl.length - 1) / 2) * 1.3 / pl.length : null;   // from afar Poland is one point: all its lines share one wide spindle
     return { fan, p: w.p, at: onMap(PLACES[w.p].at), bow: mates.length > 1 ? j * Math.min(.075, .62 / mates.length) : .06 };   // lines to one place open like a spindle
   });
   const ribGeo = new THREE.BufferGeometry(); ribGeo.setIndex(idx);
-  for (const [n, a, k] of [['position', ribbon, 3], ['rim', rim, 1], ['glow', glow, 1]]) ribGeo.setAttribute(n, new THREE.BufferAttribute(a, k));
-  const HALF = innerWidth < 821 ? .35 : .5, FEATHER = .7, ribU = { line: { value: new THREE.Color() }, alpha: { value: 0 } };   // half the width and the soft edge, in CSS pixels
+  for (const [n, a, k] of [['position', ribbon, 3], ['rim', rim, 1], ['glow', glow, 1], ['tint', tint, 3]]) ribGeo.setAttribute(n, new THREE.BufferAttribute(a, k));
+  const HALF = innerWidth < 821 ? .35 : .5, FEATHER = .7, ribU = { alpha: { value: 0 } };   // half the width and the soft edge, in CSS pixels
   const ribbons = new THREE.Mesh(ribGeo, new THREE.ShaderMaterial({
     uniforms: ribU, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
-    vertexShader: `attribute float rim, glow; varying float r, g; void main(){ r = rim; g = glow; gl_Position = vec4(position.xy, 0., 1.); }`,
-    fragmentShader: `uniform vec3 line; uniform float alpha; varying float r, g;
+    vertexShader: `attribute float rim, glow; attribute vec3 tint; varying float r, g; varying vec3 line; void main(){ r = rim; g = glow; line = tint; gl_Position = vec4(position.xy, 0., 1.); }`,
+    fragmentShader: `uniform float alpha; varying float r, g; varying vec3 line;
       void main(){ gl_FragColor = vec4(line, alpha * g * clamp((1. - abs(r)) * ${(HALF + FEATHER).toFixed(2)} / ${FEATHER.toFixed(2)}, 0., 1.)); }`,
   }));
   ribbons.frustumCulled = false; ribbons.renderOrder = 4; scene.add(ribbons);
@@ -172,7 +173,7 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
   const G = 5200, grain = new Float32Array(G * 3), gSeed = new Float32Array(G);
   for (let i = 0; i < G; i++) { const [a, b] = phi[Math.floor(Math.random() * N)]; a.clone().lerp(b, Math.random()).toArray(grain, i * 3); gSeed[i] = Math.random(); }
   const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(grain, 3)); dustGeo.setAttribute('seed', new THREE.BufferAttribute(gSeed, 1));
-  const dustU = { formM: u.formM, miniM: u.miniM, line: ribU.line, go: { value: 0 }, dpr: { value: Math.min(devicePixelRatio, 2) } };
+  const dustU = { formM: u.formM, miniM: u.miniM, line: u.violet, go: { value: 0 }, dpr: { value: Math.min(devicePixelRatio, 2) } };
   const dust = new THREE.Points(dustGeo, new THREE.ShaderMaterial({
     uniforms: dustU, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `attribute float seed; uniform mat4 formM, miniM; uniform float go, dpr; uniform vec3 line; varying vec3 col; varying float a;
@@ -329,7 +330,6 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     look(name) { goal = { ...VIEWS[name] }; if (name === 'poland' && W < 821) goal.zoom *= 1.7; },
     near(id, pin) { const p = PLACES[id]; const c = VIEWS.poland.c; goal = p.pl_ && !pin ? { c: p.at.map((v, i) => v + (c[i] - v) * .7), zoom: 14 } : { c: p.at, zoom: p.pl_ ? 16 : 3.4, pin }; },   // a closer look, with the surroundings still visible
     dive(id) { const p = PLACES[id]; goal = { c: p.at, zoom: p.pl_ ? 90 : 24 }; },
-    paint(line) { ribU.line.value.setStyle(line, THREE.LinearSRGBColorSpace); },
     light(id) { hot = ids.indexOf(id); },
     set onFrame(f) { onFrame = f; },
   };

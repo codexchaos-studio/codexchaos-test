@@ -1,4 +1,4 @@
-import { WORKS, PLACES, LINE, T } from './content.js?v=14';
+import { WORKS, PLACES, T } from './content.js?v=15';
 const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 let lang = 'en'; try { lang = localStorage.getItem('lang') === 'pl' ? 'pl' : 'en'; } catch {}
@@ -169,9 +169,9 @@ $('#copy').onclick = async e => {
 
 speak(lang); go('world');
 try {
-  const { start } = await import('./threads.js?v=17');
+  const { start } = await import('./threads.js?v=18');
   stage = start({ canvas: $('#stage'), phiSlot: $('#phi'), mapSlot: map, works, about: $('#about') });
-  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('webgl'))); stage.paint(LINE);   // after the first picture is drawn
+  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('webgl')));   // after the first picture is drawn
   stage.onFrame = ({ ready, zoom, shade, project }) => {
     works.classList.toggle('zoomed', zoom > 1.3);
     labels.style.opacity = open > -1 ? 0 : ready; labels.inert = ready < .6 || open > -1;
