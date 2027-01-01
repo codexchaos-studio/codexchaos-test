@@ -190,19 +190,6 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
   }));
   dust.frustumCulled = false; scene.add(dust);
 
-  // the same golden grains hang in the air all along the page, sinking slowly; the field wraps, so it never runs out
-  const AIR = 420, air = new Float32Array(AIR * 3), airSeed = new Float32Array(AIR);
-  for (let i = 0; i < AIR; i++) { air.set([rnd(8), rnd(6), -3.4 + Math.random() * 5.2], i * 3); airSeed[i] = Math.random(); }
-  const airU = { slide: u.slide, t: { value: 0 }, dpr: dustU.dpr };
-  const grains = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(air, 3)).setAttribute('seed', new THREE.BufferAttribute(airSeed, 1)), new THREE.ShaderMaterial({
-    uniforms: airU, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
-    vertexShader: `attribute float seed; uniform float slide, t, dpr; varying float a;
-      void main(){ vec3 p = position; p.y = mod(p.y + 6. + slide * (2.6 + .31 * p.z) - t * (.04 + .1 * seed), 12.) - 6.; p.x += .12 * sin(t * .3 + seed * 40.);
-        gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); gl_PointSize = (1.5 + 1.7 * fract(seed * 37.)) * dpr; a = .35 + .4 * fract(seed * 17.) + .15 * sin(t * (.6 + seed) + seed * 60.); }`,
-    fragmentShader: `varying float a; void main(){ float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(1., .8, .33, a * (1. - smoothstep(.5, 1., d))); }`,
-  }));
-  grains.frustumCulled = false; scene.add(grains);
-
   // ---------- the map: land as a field of dots, Poland as one stretched outline
   const mapGroup = new THREE.Group(); mapGroup.matrixAutoUpdate = false; scene.add(mapGroup);
   const land = new Float32Array(LAND.length / 2 * 3);
@@ -229,18 +216,6 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
   logo.add(solid(stem, 15)); logo.traverse(m => { m.renderOrder = 5; m.frustumCulled = false; }); scene.add(logo);
   const lamp = (c, i, x, y, z) => { const l = new THREE.DirectionalLight(c, i); l.position.set(x, y, z); scene.add(l); };
   scene.add(new THREE.AmbientLight(0xfff0c8, .55)); lamp(0xfffaf0, 3, -5, 5, 4); lamp(0xffc860, .9, 6, -2, 2);
-
-  // ---------- specks of light, each with its own speed
-  const dot = document.createElement('canvas'); dot.width = dot.height = 64;
-  const g = dot.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  r.addColorStop(0, 'rgba(255,240,200,1)'); r.addColorStop(.25, 'rgba(242,199,102,.8)'); r.addColorStop(1, 'rgba(242,199,102,0)');
-  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
-  const M = 700, sp = new Float32Array(M * 3), speed = new Float32Array(M);
-  const place = (i, z) => { sp.set([rnd(17), rnd(11), z], i * 3); speed[i] = .3 + Math.random() ** 3 * 4; };
-  for (let i = 0; i < M; i++) place(i, -40 + Math.random() * 46);
-  const speckGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(sp, 3));
-  const speckMat = new THREE.PointsMaterial({ map: new THREE.CanvasTexture(dot), size: .09, transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending });
-  const specks = new THREE.Points(speckGeo, speckMat); specks.frustumCulled = false; scene.add(specks);
 
   // ---------- layout: the picture always sits on its slot in the page
   let W, H, vh, vw;
@@ -274,10 +249,10 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     // the flood: rises in about a second, fades over three, then the web rests in the dark
     const beat = (t + 7.2) % 8.5, flood = still ? .45 : ease(clamp(beat / 1.1, 0, 1)) * (1 - ease(clamp((beat - 1.6) / 3.2, 0, 1)));
     // the web never goes out: brightest at the top, calmer behind the Phi, the map and the texts
-    const calm = ease(clamp(u.toForm.value / .85, 0, 1)), seen = .6 - .24 * calm - .06 * ease(u.toMap.value) - .04 * ease(u.toChaos.value);
+    const calm = ease(clamp(u.toForm.value / .85, 0, 1)), seen = .7 * (.6 - .24 * calm - .06 * ease(u.toMap.value) - .04 * ease(u.toChaos.value));
     // parallax: while the page scrolls, near threads travel faster than far ones
     if (!still) {
-      drift += (scrollY / H - drift) * (snap ? 1 : 1 - Math.exp(-dt * 6)); specks.position.y = drift * .45;
+      drift += (scrollY / H - drift) * (snap ? 1 : 1 - Math.exp(-dt * 6));
       u.slide.value = drift * Math.min(1, (SCREENS - 1) / (document.documentElement.scrollHeight / H));
     }
     webU.flood.value = flood; webU.seen.value = seen; webU.page.value.set(W, H); u.narrow.value = clamp(camera.aspect / 1.6, .6, 1.15);
@@ -318,9 +293,8 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     // the hand-over from the big Phi
     const go = u.toMap.value, arrive = ease(clamp((go - .6) / .38, 0, 1)) * (1 - ease(u.toChaos.value));
     u.gone.value = ease(clamp((go - .55) / .4, 0, 1));
-    dust.visible = go > .005 && go < .999; dustU.go.value = go; if (!still) airU.t.value += dt;
+    dust.visible = go > .005 && go < .999; dustU.go.value = go;
     logo.visible = arrive > .01; gold.opacity = arrive;
-    if (!still) { for (let i = 0; i < M; i++) { sp[i * 3 + 2] += speed[i] * dt; if (sp[i * 3 + 2] > 6) place(i, -40); } speckGeo.attributes.position.needsUpdate = true; }
     renderer.render(scene, camera);
     onFrame({ ready: on, zoom, shade: [(p.x + 1) / 2 * W - mb.left, gy - mb.top], project: at => { p.copy(onMap(at)).applyMatrix4(mapM).project(camera); return [(p.x + 1) / 2 * W - mb.left, (1 - p.y) / 2 * H - mb.top]; } });
   }
