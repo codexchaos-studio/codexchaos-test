@@ -1,4 +1,4 @@
-import { WORKS, PLACES, LINE, T } from './content.js?v=10';
+import { WORKS, PLACES, LINE, T } from './content.js?v=11';
 const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 let lang = 'en'; try { lang = localStorage.getItem('lang') === 'pl' ? 'pl' : 'en'; } catch {}
@@ -82,12 +82,12 @@ function weave(i) {                                            // stand-in pictu
 const thumbs = $('#thumbs');
 function mark() {                                              // which photo is on screen: caption and active thumbnail
   const n = Math.round(pic.scrollLeft / pic.clientWidth) || 0, p = WORKS[open]?.photos[n];
-  $('#cap').textContent = [p?.[lang], p?.by && `${T[lang].by} ${p.by}`].filter(Boolean).join('. '); [...thumbs.children].forEach((b, j) => b.setAttribute('aria-current', j === n));
+  $('#cap').textContent = p?.by ? `${T[lang].by} ${p.by}` : ''; [...thumbs.children].forEach((b, j) => b.setAttribute('aria-current', j === n));
 }
 pic.addEventListener('scroll', mark, { passive: true });
 function fill(i) {
   const w = WORKS[i], d = w[lang], many = w.photos.length > 1;
-  $('#wname').textContent = d.name; $('#wplace').textContent = d.place; $('#wtext').textContent = d.text; $('#credit').textContent = w.credit ?? '';
+  $('#wname').textContent = d.name; $('#wplace').textContent = d.place;
   pic.replaceChildren(...(w.photos.length ? w.photos.map((p, n) => Object.assign(el('img'), { src: `photos/${p.f}.webp`, alt: [d.name, d.place, p[lang]].filter(Boolean).join(', '), loading: n ? 'lazy' : 'eager' })) : [weave(i)]));
   thumbs.replaceChildren(...(many ? w.photos.map((p, n) => {
     const b = el('button'); b.append(thumb(p)); b.setAttribute('aria-label', `${T[lang].photo} ${n + 1}`);
@@ -126,7 +126,7 @@ $('#copy').onclick = async e => {
 
 speak(lang); go('world');
 try {
-  const { start } = await import('./threads.js?v=9');
+  const { start } = await import('./threads.js?v=10');
   stage = start({ canvas: $('#stage'), phiSlot: $('#phi'), mapSlot: map, works, about: $('#about') });
   document.documentElement.classList.add('webgl'); stage.paint(LINE);
   stage.onFrame = ({ ready, zoom, shade, project }) => {
