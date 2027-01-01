@@ -62,7 +62,7 @@ html:not(.webgl) #phi { background: url(../phi.jpg) center / contain no-repeat; 
 .mark::before { content: ""; position: absolute; width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: var(--point); box-shadow: 0 0 12px 1px color-mix(in srgb, var(--point) 70%, transparent); }
 .mark span { position: absolute; left: 2px; bottom: 6px; padding: .6rem .7rem .5rem; white-space: nowrap; font-weight: 400; line-height: 1.2; text-shadow: 0 0 6px #000, 0 0 3px #000, 0 0 12px #000; }
 .mark[data-side^="l"] span { left: auto; right: 2px; }
-.mark[data-side$="b"] span { bottom: auto; top: 6px; } .mark[data-side$="bb"] span { top: 19px; }
+.mark[data-side$="b"] span { bottom: auto; top: 6px; }
 .mark::after { content: ""; position: absolute; width: 26px; height: 26px; margin: -13px; }
 .mark:hover, .mark.hot { z-index: 1; } .mark:hover span, .mark.hot span { color: var(--gold); } .mark small { font-size: .8em; color: var(--point); }
 #shade { position: absolute; left: -46px; top: -15px; width: 92px; height: 30px; border-radius: 50%; background: radial-gradient(closest-side, rgba(240,185,60,.42), transparent); pointer-events: none; }   /* the glow the Phi throws on the map */

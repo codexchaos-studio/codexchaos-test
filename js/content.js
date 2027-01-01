@@ -10,7 +10,7 @@ export const PLACES = {
   amsterdam: { at: [4.9, 52.37], side: 'l', en: "Amsterdam", pl: "Amsterdam" },
   zurich: { at: [8.54, 47.37], side: 'lb', en: "Zurich", pl: "Zurych" },
   vilnius: { at: [25.28, 54.69], side: 'r', en: "Vilnius", pl: "Wilno" },
-  budapest: { at: [19.04, 47.5], side: 'rbb', en: "Budapest", pl: "Budapeszt" },
+  budapest: { at: [19.04, 47.5], side: 'rb', en: "Budapest", pl: "Budapeszt" },
   gdansk: { at: [18.65, 54.35], side: 'r', pl_: 1, en: "Gdańsk", pl: "Gdańsk" },
   rekownica: { at: [18.12, 54.14], side: 'l', pl_: 1, en: "Rekownica", pl: "Rekownica" },   // the one in Kashubia, near Nowa Karczma
   trzcianka: { at: [16.46, 53.04], side: 'l', pl_: 1, en: "Trzcianka", pl: "Trzcianka" },
