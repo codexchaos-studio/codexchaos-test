@@ -197,9 +197,6 @@ export const WORKS = [
 export const T = {
   en: {
     works: 'Works', about: 'About', contact: 'Contact', menu: 'Main menu', skip: 'Skip to works',
-    pull: 'Scroll to pull the threads tight',
-    line: 'Tens of thousands of threads, stretched between two points until chaos takes a form.',
-    mapHint: 'Every line leads to one work. Choose a place to step inside.',
     poland: 'Poland', world: 'Back to the world',
     aboutH: 'I draw in space with thread and light.',
     a1: 'I’m Marta Basandowska, an artist, scenographer and performer based in Gdańsk. On stage I’m Lilith Di. CODExCHAOS is my studio.',
@@ -213,9 +210,6 @@ export const T = {
   },
   pl: {
     works: 'Realizacje', about: 'O mnie', contact: 'Kontakt', menu: 'Menu główne', skip: 'Przejdź do realizacji',
-    pull: 'Przewiń, żeby naciągnąć nici',
-    line: 'Dziesiątki tysięcy nici rozpiętych między dwoma punktami, aż chaos nabierze formy.',
-    mapHint: 'Każda linia prowadzi do jednej realizacji. Wybierz miejsce i wejdź do środka.',
     poland: 'Polska', world: 'Wróć do świata',
     aboutH: 'Rysuję w przestrzeni nicią i światłem.',
     a1: 'Nazywam się Marta Basandowska. Jestem artystką, scenografką i performerką z Gdańska, na scenie występuję jako Lilith Di. CODExCHAOS to moje studio.',
