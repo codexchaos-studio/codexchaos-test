@@ -2,7 +2,7 @@
 // PLACES: at = [longitude, latitude]; pl_: shown on the map of Poland.
 // The CODExCHAOS colours (chosen by Marta 1.01.2027): gold, cobalt, UV violet, on black and warm indigo.
 // The colour of the map points is --point in css/site.css.
-export const LINES = ['#2438ff', '#8f30f5'];   // the map lines take turns: cobalt, UV violet
+export const LINE = '#2438ff';   // all map lines: one colour, cobalt
 export const WEB = { thin: '#e8b84a', wide: '#2438ff', violet: '#8f30f5', wash: '#170a3c' };   // the background web: fine threads, wide threads (half of each), the dark lit by the flood
 export const PLACES = {
   mexico: { at: [-87.07, 20.63], en: "Riviera Maya", pl: "Riviera Maya" },
