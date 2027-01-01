@@ -48,17 +48,17 @@ nav a:hover, nav button:hover { color: var(--gold); }
 .no3d #phi { background: url(../phi.jpg) center / contain no-repeat; mix-blend-mode: screen; }
 .under { display: grid; justify-items: center; min-height: 3.6rem; font-size: 1.125rem; }
 
-/* works: round pictures in rows above the map, both on one screen */
+/* works: the map, and under it round pictures in rows, both on one screen */
 #works { overflow-x: clip; min-height: max(100vh, 46rem); display: flex; flex-direction: column; padding: 5rem var(--pad) 1.5rem; }
-.intro { isolation: isolate; position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 2.4rem; align-items: baseline; }
+.intro { isolation: isolate; position: relative; }
 #works h2 { font-size: clamp(1.76rem, 3.36vw, 2.86rem); }
-#list { grid-column: 1 / -1; list-style: none; padding: 0; margin-top: 1.2rem; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .9rem .6rem; }
+#list { position: relative; list-style: none; padding: 0; margin-top: .8rem; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .9rem .6rem; }
 .row { display: grid; justify-items: center; align-content: start; gap: .4rem; width: 100%; line-height: 1.2; text-align: center; }
 .row img { width: 68px; height: 68px; object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); transition: box-shadow .2s; }
 .none { background: repeating-linear-gradient(62deg, var(--line) 0 1px, transparent 1px 6px); }
 .row .name { font-weight: 400; font-size: 1rem; text-shadow: 0 0 6px #000, 0 0 3px #000; transition: color .2s; }
 .row:hover .name, .row:focus-visible .name, .row.hot .name { color: var(--gold); } .row:hover img, .row:focus-visible img, .row.hot img { box-shadow: 0 0 0 2px var(--gold); }
-#map { position: relative; flex: 1; min-height: 28rem; margin-top: .8rem; }
+#map { position: relative; flex: 1; min-height: 25rem; }
 #labels { position: absolute; inset: 0; opacity: 0; }
 .mark { position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden; }
 .mark.on { visibility: visible; }
@@ -113,7 +113,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5
   header { padding-block: .3rem; } nav { gap: .85rem; font-size: .92rem; white-space: nowrap; } header .brand { display: none; } header { justify-content: flex-end; }
   .badge { margin-left: 0; }
   .title { letter-spacing: .05em; } .title .l { margin-right: -.05em; }
-  #works { padding-top: 4.4rem; min-height: 0; } .intro { grid-template-columns: minmax(0, 1fr); }
+  #works { padding-top: 4.4rem; min-height: 0; }
   #list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem .3rem; } .row img { width: 58px; height: 58px; } .row .name { font-size: .84rem; }
   #map { flex: none; min-height: 0; height: 50vh; margin: .8rem calc(var(--pad) * -1) 1rem; } #world { right: var(--pad); }
   .cols { grid-template-columns: minmax(0, 1fr); } #about { padding-top: 24vh; }
@@ -122,4 +122,4 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5
   #close { left: 20px; right: auto; text-shadow: 0 0 6px #000, 0 0 3px #000; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } #top { height: 100vh; } #work[open] { animation: none; } * { transition: none !important; } }
-.under, #about, .intro, #contact { text-shadow: 0 0 5px #000, 0 0 10px #000, 0 0 18px #000; }   /* keeps words readable over the lit web */
+.under, #about, .intro, #list, #contact { text-shadow: 0 0 5px #000, 0 0 10px #000, 0 0 18px #000; }   /* keeps words readable over the lit web */

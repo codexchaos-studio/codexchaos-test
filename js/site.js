@@ -38,10 +38,10 @@ function near(id, pin) {
   if (level !== home(id) || !target) settled = performance.now() + 700;
   target = id; level = home(id); back.hidden = true; stage?.light(id); stage?.near(id, pin);
 }
-// Pointing at a point on the map: the pictures of its works fly down from the list and settle in rings around it.
+// Pointing at a point on the map: the pictures of its works fly up from the list and settle in rings around it.
 let swarm = null;
 function seats(n, [x, y], size, turn) {                              // places around the point that stay inside the map
-  const b = map.getBoundingClientRect(), half = size / 2 + 3, top = Math.max(0, 64 - b.top), low = Math.min(b.height + 16, innerHeight - b.top);
+  const b = map.getBoundingClientRect(), half = size / 2 + 3, top = Math.max(0, 64 - b.top), low = Math.min(b.height + 10, innerHeight - b.top);
   const fits = ([u, v]) => x + u > half && x + u < b.width - half && y + v > top + half && y + v < low - half, got = [];
   for (let r = size * .95 + 26; got.length < n && r < 900; r += size + 8) {
     const room = Math.floor(Math.PI * 2 * r / (size + 8)), ring = k => Array.from({ length: k }, (_, i) => { const a = i / k * Math.PI * 2 + (turn ? 1 : -1) * Math.PI / 2; return [Math.cos(a) * r, Math.sin(a) * r]; });
@@ -55,7 +55,7 @@ function seats(n, [x, y], size, turn) {                              // places a
 }
 function gather(id, pin) {
   if (swarm?.id === id) return; fold();
-  const mine = WORKS.map((w, i) => [w, i]).filter(([w]) => w.p === id), size = innerWidth < 821 ? 46 : mine.length > 8 ? 50 : 62;
+  const mine = WORKS.map((w, i) => [w, i]).filter(([w]) => w.p === id), size = innerWidth < 821 ? 46 : mine.length > 8 ? 44 : 62;
   const box = el('div', 'swarm'), row = PLACES[id].row, r = row.firstChild.getBoundingClientRect(), b = map.getBoundingClientRect();
   const from = `translate(${r.left + r.width / 2 - b.left - pin[0]}px,${r.top + r.height / 2 - b.top - pin[1]}px) scale(${r.width / size})`, spots = seats(mine.length, pin, size, pin[1] < 270 && Math.abs(PLACES[id].at[0] - 18.65) < 2);   // right under the Phi the first picture goes below the point
   box.style.setProperty('--size', size + 'px'); box.style.transform = `translate(${pin[0]}px,${pin[1]}px)`;
@@ -172,7 +172,7 @@ $('#copy').onclick = async e => {
 
 speak(lang); go('world');
 try {
-  const { start } = await import('./threads.js?v=22');
+  const { start } = await import('./threads.js?v=23');
   stage = start({ canvas: $('#stage'), phiSlot: $('#phi'), mapSlot: map, works, about: $('#about') });
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('webgl')));   // after the first picture is drawn
   stage.onFrame = ({ ready, zoom, shade, project }) => {
@@ -182,7 +182,7 @@ try {
     if (swarm && ready < .5) { fold(); target = ''; stage.light(''); go('world'); }
     if (ready > .01) for (const m of marks) {
       let on = m.level === level || (level === 'poland' && !!m.id);   // in the view of Poland the lines abroad end at their points too
-      if (on) { const [x, y] = m.xy = project(m.at); on = x > -70 && y > 24 && x < map.clientWidth + 70 && y < map.clientHeight + 40; m.e.style.transform = `translate(${x}px,${y}px)`; }
+      if (on) { const [x, y] = m.xy = project(m.at); on = x > -70 && y > 24 && x < map.clientWidth + 70 && y < map.clientHeight - 10; m.e.style.transform = `translate(${x}px,${y}px)`; }
       m.e.classList.toggle('on', on); const hot = on && !!m.id && m.id === target; m.e.classList.toggle('hot', hot); m.place?.row.classList.toggle('hot', hot);
     }
     const m = swarm && marks.find(x => x.id === swarm.id); if (m?.xy) swarm.box.style.transform = `translate(${m.xy[0]}px,${m.xy[1]}px)`;
