@@ -135,12 +135,12 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
   });
   const ribGeo = new THREE.BufferGeometry(); ribGeo.setIndex(idx);
   for (const [n, a, k] of [['position', ribbon, 3], ['rim', rim, 1], ['glow', glow, 1]]) ribGeo.setAttribute(n, new THREE.BufferAttribute(a, k));
-  const HALF = innerWidth < 821 ? .35 : .5, FEATHER = .7, ribU = { line: { value: new THREE.Color().setStyle(LINE, THREE.LinearSRGBColorSpace) }, alpha: { value: 0 } };   // half the width and the soft edge, in CSS pixels
+  const HALF = innerWidth < 821 ? .35 : .5, FEATHER = .7, ribU = { line: { value: new THREE.Color().setStyle(LINE, THREE.LinearSRGBColorSpace) }, alpha: { value: 0 }, floor: { value: 0 }, soft: { value: 34 } };   // half the width and the soft edge, in CSS pixels
   const ribbons = new THREE.Mesh(ribGeo, new THREE.ShaderMaterial({
     uniforms: ribU, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
     vertexShader: `attribute float rim, glow; varying float r, g; void main(){ r = rim; g = glow; gl_Position = vec4(position.xy, 0., 1.); }`,
-    fragmentShader: `uniform vec3 line; uniform float alpha; varying float r, g;
-      void main(){ gl_FragColor = vec4(line, alpha * g * clamp((1. - abs(r)) * ${(HALF + FEATHER).toFixed(2)} / ${FEATHER.toFixed(2)}, 0., 1.)); }`,
+    fragmentShader: `uniform vec3 line; uniform float alpha, floor, soft; varying float r, g;
+      void main(){ gl_FragColor = vec4(line, alpha * g * smoothstep(floor - soft * .3, floor + soft, gl_FragCoord.y) * clamp((1. - abs(r)) * ${(HALF + FEATHER).toFixed(2)} / ${FEATHER.toFixed(2)}, 0., 1.)); }`,
   }));
   ribbons.frustumCulled = false; ribbons.renderOrder = 4; scene.add(ribbons);
   let hot = -1, grow = 0, drift = 0;
@@ -197,10 +197,10 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
   const landMat = new THREE.PointsMaterial({ color: 0x746c5e, size: devicePixelRatio > 1 ? 1.35 * Math.min(devicePixelRatio, 2) : 1.7, sizeAttenuation: false, transparent: true, depthTest: false });
   const landGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(land, 3));
   const landDots = new THREE.Points(landGeo, landMat);
-  const edge = new THREE.Plane(); renderer.localClippingEnabled = true; landMat.clippingPlanes = [edge];
+  const edge = new THREE.Plane(), foot = new THREE.Plane(); renderer.localClippingEnabled = true; landMat.clippingPlanes = [edge, foot];
   landDots.frustumCulled = false; mapGroup.add(landDots);
   const borders = Object.entries({ pl: [POLAND], ...COUNTRIES }).map(([id, rings]) => {
-    const mat = new THREE.LineBasicMaterial({ color: 0xb5a787, transparent: true, opacity: 0, depthTest: false, clippingPlanes: [edge] });
+    const mat = new THREE.LineBasicMaterial({ color: 0xb5a787, transparent: true, opacity: 0, depthTest: false, clippingPlanes: [edge, foot] });
     const loops = rings.map(r => {
       const a = new Float32Array(r.length / 2 * 3); for (let i = 0; i < r.length; i += 2) onMap([r[i], r[i + 1]]).toArray(a, i / 2 * 3);
       const loop = new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(a, 3)), mat); loop.frustumCulled = loop.visible = false; mapGroup.add(loop); return loop;
@@ -282,7 +282,8 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     } else { view.x += (goal.c[0] - view.x) * k; view.y += (goal.c[1] - view.y) * k; }
     mapM.makeTranslation(p.x, p.y, 0).multiply(m1.makeRotationX(-TILT))
       .multiply(m2.makeScale(fit, fit, fit)).multiply(m1.makeTranslation(-view.x * K, -view.y * K, 0));
-    { const Y = (.5 - mb.top / H) * vh; edge.set(h3.set(0, -8, -Y), 8 * Y).normalize(); }   // the land stays below the pictures
+    { const Y = (.5 - mb.top / H) * vh; edge.set(h3.set(0, -8, -Y), 8 * Y).normalize(); const F = (.5 - mb.bottom / H) * vh; foot.set(h3.set(0, 8, F), -8 * F).normalize(); }   // the land stays inside its slot, above the pictures
+    ribU.floor.value = (H - mb.bottom) * renderer.getPixelRatio(); ribU.soft.value = 34 * renderer.getPixelRatio();
     mapGroup.matrix.copy(mapM); mapGroup.matrixWorldNeedsUpdate = true;
     // the small Phi floats above Gdansk and stays on the map when Gdansk is out of view
     p.copy(onMap(GDANSK)).applyMatrix4(mapM).project(camera);
