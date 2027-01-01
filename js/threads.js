@@ -1,7 +1,7 @@
 // A web of threads under moving light (after Marta's installation) -> Phi -> map of works -> the web again.
 import * as THREE from './vendor/three.module.min.js';
 import { LAND, POLAND } from './geo.js';
-import { WORKS, PLACES, WEB, LINES } from './content.js?v=15';
+import { WORKS, PLACES, WEB, LINE } from './content.js?v=16';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -125,21 +125,20 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
   const dark = new THREE.Color(0, 0, 0), wash = new THREE.Color(WEB.wash), sky = new THREE.Color();
 
   // ---------- one line per work: a smooth ribbon drawn in screen pixels, so it never breaks, bends or thins out at any zoom
-  const L = WORKS.length, S = 140, ribbon = new Float32Array(L * (S + 1) * 6), rim = new Float32Array(L * (S + 1) * 2), glow = new Float32Array(L * (S + 1) * 2), heat = new Float32Array(L).fill(.8), tint = new Float32Array(L * (S + 1) * 6), idx = [];
-  const tints = LINES.map(c => new THREE.Color().setStyle(c, THREE.LinearSRGBColorSpace));
+  const L = WORKS.length, S = 140, ribbon = new Float32Array(L * (S + 1) * 6), rim = new Float32Array(L * (S + 1) * 2), glow = new Float32Array(L * (S + 1) * 2), heat = new Float32Array(L).fill(.8), idx = [];
   const lines = WORKS.map((w, n) => {
     const mates = WORKS.filter(x => x.p === w.p), j = mates.indexOf(w) - (mates.length - 1) / 2;
-    for (let i = 0; i <= S; i++) { const v = (n * (S + 1) + i) * 2; rim[v] = 1; rim[v + 1] = -1; tints[n % tints.length].toArray(tint, v * 3); tints[n % tints.length].toArray(tint, v * 3 + 3); if (i < S) idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2); }
+    for (let i = 0; i <= S; i++) { const v = (n * (S + 1) + i) * 2; rim[v] = 1; rim[v + 1] = -1; if (i < S) idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2); }
     const pl = WORKS.filter(x => PLACES[x.p].pl_), fan = PLACES[w.p].pl_ ? (pl.indexOf(w) - (pl.length - 1) / 2) * 1.3 / pl.length : null;   // from afar Poland is one point: all its lines share one wide spindle
     return { fan, p: w.p, at: onMap(PLACES[w.p].at), bow: mates.length > 1 ? j * Math.min(.075, .62 / mates.length) : .06 };   // lines to one place open like a spindle
   });
   const ribGeo = new THREE.BufferGeometry(); ribGeo.setIndex(idx);
-  for (const [n, a, k] of [['position', ribbon, 3], ['rim', rim, 1], ['glow', glow, 1], ['tint', tint, 3]]) ribGeo.setAttribute(n, new THREE.BufferAttribute(a, k));
-  const HALF = innerWidth < 821 ? .35 : .5, FEATHER = .7, ribU = { alpha: { value: 0 } };   // half the width and the soft edge, in CSS pixels
+  for (const [n, a, k] of [['position', ribbon, 3], ['rim', rim, 1], ['glow', glow, 1]]) ribGeo.setAttribute(n, new THREE.BufferAttribute(a, k));
+  const HALF = innerWidth < 821 ? .35 : .5, FEATHER = .7, ribU = { line: { value: new THREE.Color().setStyle(LINE, THREE.LinearSRGBColorSpace) }, alpha: { value: 0 } };   // half the width and the soft edge, in CSS pixels
   const ribbons = new THREE.Mesh(ribGeo, new THREE.ShaderMaterial({
     uniforms: ribU, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
-    vertexShader: `attribute float rim, glow; attribute vec3 tint; varying float r, g; varying vec3 line; void main(){ r = rim; g = glow; line = tint; gl_Position = vec4(position.xy, 0., 1.); }`,
-    fragmentShader: `uniform float alpha; varying float r, g; varying vec3 line;
+    vertexShader: `attribute float rim, glow; varying float r, g; void main(){ r = rim; g = glow; gl_Position = vec4(position.xy, 0., 1.); }`,
+    fragmentShader: `uniform vec3 line; uniform float alpha; varying float r, g;
       void main(){ gl_FragColor = vec4(line, alpha * g * clamp((1. - abs(r)) * ${(HALF + FEATHER).toFixed(2)} / ${FEATHER.toFixed(2)}, 0., 1.)); }`,
   }));
   ribbons.frustumCulled = false; ribbons.renderOrder = 4; scene.add(ribbons);
@@ -249,7 +248,8 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     // the flood: rises in about a second, fades over three, then the web rests in the dark
     const beat = (t + 7.2) % 8.5, flood = still ? .45 : ease(clamp(beat / 1.1, 0, 1)) * (1 - ease(clamp((beat - 1.6) / 3.2, 0, 1)));
     // the web never goes out: brightest at the top, calmer behind the Phi, the map and the texts
-    const calm = ease(clamp(u.toForm.value / .85, 0, 1)), seen = .7 * (.6 - .24 * calm - .06 * ease(u.toMap.value) - .04 * ease(u.toChaos.value));
+    const calm = ease(clamp(u.toForm.value / .85, 0, 1)), close = ease(clamp((Math.exp(view.z) - 1) / 1.6, 0, 1)) * ease(u.toMap.value),   // the map seen from near: the web steps back to a fifth
+      seen = .49 * (.6 - .24 * calm - .06 * ease(u.toMap.value) - .04 * ease(u.toChaos.value)) * (1 - .714 * close);
     // parallax: while the page scrolls, near threads travel faster than far ones
     if (!still) {
       drift += (scrollY / H - drift) * (snap ? 1 : 1 - Math.exp(-dt * 6));
