@@ -169,7 +169,7 @@ $('#copy').onclick = async e => {
 
 speak(lang); go('world');
 try {
-  const { start } = await import('./threads.js?v=18');
+  const { start } = await import('./threads.js?v=19');
   stage = start({ canvas: $('#stage'), phiSlot: $('#phi'), mapSlot: map, works, about: $('#about') });
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('webgl')));   // after the first picture is drawn
   stage.onFrame = ({ ready, zoom, shade, project }) => {
