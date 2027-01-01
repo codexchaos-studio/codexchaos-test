@@ -163,29 +163,7 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     ribGeo.attributes.position.needsUpdate = ribGeo.attributes.glow.needsUpdate = true;
   }
 
-  // ---------- how the big Phi becomes the small one: 1 = one blue line, 2 = dust as in an hourglass, 3 = the whole sign travels
-  let passage = 1;
-  const Q = 160, cordP = new Float32Array((Q + 1) * 6), cordR = new Float32Array((Q + 1) * 2), cordI = [];
-  for (let i = 0; i <= Q; i++) { cordR[i * 2] = 1; cordR[i * 2 + 1] = -1; if (i < Q) cordI.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }
-  const cordGeo = new THREE.BufferGeometry(); cordGeo.setIndex(cordI); cordGeo.setAttribute('position', new THREE.BufferAttribute(cordP, 3)); cordGeo.setAttribute('rim', new THREE.BufferAttribute(cordR, 1));
-  const cordU = { line: ribU.line, alpha: { value: 0 } }, CORD = 9;
-  const cord = new THREE.Mesh(cordGeo, new THREE.ShaderMaterial({
-    uniforms: cordU, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
-    vertexShader: `attribute float rim; varying float r; void main(){ r = rim; gl_Position = vec4(position.xy, 0., 1.); }`,
-    fragmentShader: `uniform vec3 line; uniform float alpha; varying float r;
-      void main(){ float d = abs(r) * ${CORD}.; gl_FragColor = vec4(line, alpha * max(clamp(1.9 - d, 0., 1.), .3 * exp(-d * .45) * (1. - abs(r)))); }`,
-  }));
-  cord.frustumCulled = false; cord.renderOrder = 4; scene.add(cord);
-  function drawCord(x0, y0, x1, y1, from, to) {               // one unbroken curve, seen between two moments of its way
-    const dy = y1 - y0, dx = x1 - x0, wave = Math.min(W * .07, 90);
-    const at = t => [x0 + dx * ease(t) + Math.sin(t * TAU) * wave * Math.sin(t * Math.PI), y0 + dy * t];
-    for (let i = 0; i <= Q; i++) {
-      const t = from + (to - from) * i / Q, [x, y] = at(t), [xa, ya] = at(t - .002), [xb, yb] = at(t + .002);
-      const k = CORD / (Math.hypot(xb - xa, yb - ya) || 1), tx = (xb - xa) * k, ty = (yb - ya) * k;
-      cordP.set([(x - ty) / W * 2 - 1, 1 - (y + tx) / H * 2, 0, (x + ty) / W * 2 - 1, 1 - (y - tx) / H * 2, 0], i * 6);
-    }
-    cordGeo.attributes.position.needsUpdate = true;
-  }
+  // ---------- the big Phi pours into the small one as golden dust, like an hourglass
   const G = 5200, grain = new Float32Array(G * 3), gSeed = new Float32Array(G);
   for (let i = 0; i < G; i++) { const [a, b] = phi[Math.floor(Math.random() * N)]; a.clone().lerp(b, Math.random()).toArray(grain, i * 3); gSeed[i] = Math.random(); }
   const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(grain, 3)); dustGeo.setAttribute('seed', new THREE.BufferAttribute(gSeed, 1));
@@ -285,10 +263,9 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     renderer.setClearColor(sky.copy(dark).lerp(wash, flood * seen), 1);
 
     // Phi: breathing keeps the few-millimetre rise
-    p.copy(centre(pb)); let s = pb.height / H * vh / 2.75, turn = spin; const phiX = (p.x / vw + .5) * W, phiFoot = (.5 - p.y / vh) * H + pb.height * 1.18 / 2.75, trip = ease(clamp(u.toMap.value / .92, 0, 1));
-    if (passage === 3) { p.lerp(logo.position, trip); s += (logo.scale.x * 70 - s) * trip; turn = spin % TAU; turn += (logo.rotation.y - turn) * trip; }
+    p.copy(centre(pb)); const s = pb.height / H * vh / 2.75;
     u.formM.value.makeTranslation(p.x, p.y + (still ? 0 : (breath - .5) * .1 * s), 0)
-      .multiply(m1.makeRotationY(turn)).multiply(m1.makeScale(s, s, s));
+      .multiply(m1.makeRotationY(spin)).multiply(m1.makeScale(s, s, s));
 
     // map: fly towards the goal
     const k = snap || still ? 1 : 1 - Math.exp(-dt * 3.4);
@@ -317,11 +294,9 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     grow = still ? 1 : clamp(grow + (u.toMap.value > .96 ? dt / 1.5 : -dt / .5), 0, 1); ribU.alpha.value = on; ribbons.visible = on > .01 && grow > 0;
     if (ribbons.visible) { const g = grow; grow = ease(g); drawLines(hx, hy + bob + tall * .52 + 6, dt, zoom); grow = g; }   // they start just under the foot of the Phi
     // the hand-over from the big Phi
-    const M = u.toMap.value, over = 1 - ease(u.toChaos.value), arrive = (passage === 2 ? ease(clamp((M - .6) / .38, 0, 1)) : ease(clamp((M - .78) / .2, 0, 1))) * over;
-    u.gone.value = passage === 3 ? ease(clamp((M - .8) / .18, 0, 1)) : ease(clamp(M / (passage === 2 ? .2 : .6), 0, 1));
-    cord.visible = passage === 1 && M > .01 && M < .995;
-    if (cord.visible) { drawCord(phiX, phiFoot, hx, hy - tall * .5, ease(clamp((M - .55) / .44, 0, 1)), ease(clamp(M / .78, 0, 1))); cordU.alpha.value = over * clamp(M * 12, 0, 1); }
-    dust.visible = passage === 2 && M > .005 && M < .999; dustU.go.value = M;
+    const M = u.toMap.value, arrive = ease(clamp((M - .6) / .38, 0, 1)) * (1 - ease(u.toChaos.value));
+    u.gone.value = ease(clamp(M / .2, 0, 1));
+    dust.visible = M > .005 && M < .999; dustU.go.value = M;
     logo.visible = arrive > .01; gold.opacity = arrive;
     if (!still) { for (let i = 0; i < M; i++) { sp[i * 3 + 2] += speed[i] * dt; if (sp[i * 3 + 2] > 6) place(i, -40); } speckGeo.attributes.position.needsUpdate = true; }
     renderer.render(scene, camera);
@@ -335,7 +310,6 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     dive(id) { const p = PLACES[id]; goal = { c: p.at, zoom: p.pl_ ? 90 : 24 }; },
     paint(line) { ribU.line.value.setStyle(line, THREE.LinearSRGBColorSpace); },
     light(id) { hot = ids.indexOf(id); },
-    pass(n) { passage = n; },
     set onFrame(f) { onFrame = f; },
   };
 }

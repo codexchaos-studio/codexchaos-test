@@ -126,22 +126,9 @@ $('#copy').onclick = async e => {
 
 speak(lang); go('world');
 try {
-  const { start } = await import('./threads.js?v=13');
+  const { start } = await import('./threads.js?v=14');
   stage = start({ canvas: $('#stage'), phiSlot: $('#phi'), mapSlot: map, works, about: $('#about') });
   document.documentElement.classList.add('webgl'); stage.paint(LINE);
-  // test version only: three ways for the big Phi to become the small one; drop this block and #pass after Marta's choice
-  const pass = $('#pass'); let run = 0;
-  const choose = (n, play) => {
-    stage.pass(n); [...pass.querySelectorAll('button')].forEach((b, i) => b.setAttribute('aria-pressed', i + 1 === n));
-    if (!play || still) return;
-    const end = map.getBoundingClientRect().bottom + scrollY - innerHeight, begin = works.getBoundingClientRect().top + scrollY - innerHeight * .95, mine = ++run; let t0;
-    const html = document.documentElement; html.style.scrollBehavior = 'auto'; scrollTo(0, begin);
-    const tick = now => { t0 ??= now; if (mine !== run) return; const k = Math.min(Math.max(now - t0 - 900, 0) / 4200, 1); scrollTo(0, begin + (end - begin) * k * k * (3 - 2 * k)); if (k < 1) requestAnimationFrame(tick); else html.style.scrollBehavior = ''; };
-    requestAnimationFrame(tick);
-  };
-  for (const ev of ['wheel', 'touchstart', 'keydown']) addEventListener(ev, () => { run++; document.documentElement.style.scrollBehavior = ''; }, { passive: true });
-  [1, 2, 3].forEach(n => { const b = el('button', '', String(n)); b.setAttribute('aria-label', `Przejście ${n}`); b.onclick = () => choose(n, true); pass.append(b); });
-  choose(Math.min(Math.max(+new URLSearchParams(location.search).get('przejscie') || 1, 1), 3));
   stage.onFrame = ({ ready, zoom, shade, project }) => {
     works.classList.toggle('zoomed', zoom > 1.3);
     labels.style.opacity = open > -1 ? 0 : ready; labels.inert = ready < .6 || open > -1;
