@@ -1,7 +1,7 @@
 // A web of threads under moving light (after Marta's installation) -> Phi -> map of works -> the web again.
 import * as THREE from './vendor/three.module.min.js';
-import { LAND, POLAND } from './geo.js';
-import { WORKS, PLACES, WEB, LINE } from './content.js?v=16';
+import { LAND, POLAND, COUNTRIES } from './geo.js?v=2';
+import { WORKS, PLACES, WEB, LINE } from './content.js?v=17';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -11,6 +11,7 @@ const GDANSK = [18.65, 54.35], K = 3.2 / 180;                 // map units per d
 const onMap = ([lon, lat], z = 0) => V(lon * K, lat * K, z);
 // view presets: centre of the picture and zoom
 const TILT = .86;                                             // the map lies back, the Phi floats above it
+const NEAR = { mx: 3.4, cn: 3.4, nl: 20, ch: 18, lt: 16, hu: 15 };   // how close the map comes, so that the whole country fits
 const VIEWS = { world: { c: [12, 15], zoom: 1 }, poland: { c: [19.2, 52.3], zoom: 12.5 } };
 
 export function start({ canvas, phiSlot, mapSlot, works, about }) {
@@ -189,19 +190,24 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
   }));
   dust.frustumCulled = false; scene.add(dust);
 
-  // ---------- the map: land as a field of dots, Poland as one stretched outline
+  // ---------- the map: land as a field of dots, and the border of the country being looked at
   const mapGroup = new THREE.Group(); mapGroup.matrixAutoUpdate = false; scene.add(mapGroup);
   const land = new Float32Array(LAND.length / 2 * 3);
   for (let i = 0; i < LAND.length; i += 2) onMap([LAND[i] / 4, LAND[i + 1] / 4]).toArray(land, i / 2 * 3);
   const landMat = new THREE.PointsMaterial({ color: 0x746c5e, size: devicePixelRatio > 1 ? 1.35 * Math.min(devicePixelRatio, 2) : 1.7, sizeAttenuation: false, transparent: true, depthTest: false });
   const landGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(land, 3));
-  const border = new Float32Array(POLAND.length / 2 * 3);
-  for (let i = 0; i < POLAND.length; i += 2) onMap([POLAND[i], POLAND[i + 1]]).toArray(border, i / 2 * 3);
-  const borderMat = new THREE.LineBasicMaterial({ color: 0x8d8371, transparent: true, depthTest: false });
   const landDots = new THREE.Points(landGeo, landMat);
-  const outline = new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(border, 3)), borderMat);
-  const edge = new THREE.Plane(); renderer.localClippingEnabled = true; landMat.clippingPlanes = borderMat.clippingPlanes = [edge];
-  landDots.frustumCulled = outline.frustumCulled = false; mapGroup.add(landDots, outline);
+  const edge = new THREE.Plane(); renderer.localClippingEnabled = true; landMat.clippingPlanes = [edge];
+  landDots.frustumCulled = false; mapGroup.add(landDots);
+  const borders = Object.entries({ pl: [POLAND], ...COUNTRIES }).map(([id, rings]) => {
+    const mat = new THREE.LineBasicMaterial({ color: 0xb5a787, transparent: true, opacity: 0, depthTest: false, clippingPlanes: [edge] });
+    const loops = rings.map(r => {
+      const a = new Float32Array(r.length / 2 * 3); for (let i = 0; i < r.length; i += 2) onMap([r[i], r[i + 1]]).toArray(a, i / 2 * 3);
+      const loop = new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(a, 3)), mat); loop.frustumCulled = loop.visible = false; mapGroup.add(loop); return loop;
+    });
+    return { id, mat, loops, lit: 0 };
+  });
+  const landOf = id => PLACES[id].pl_ ? 'pl' : PLACES[id].land; let country = '';
 
   // ---------- the small solid Phi above the map: two interlaced rings and a stem, in the proportions of the logo
   const logo = new THREE.Group(), gold = new THREE.MeshStandardMaterial({ color: 0xffcf45, metalness: .3, roughness: .3, emissive: 0x2a1c00, transparent: true });
@@ -286,7 +292,8 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     logo.rotation.set(.12, still ? -.4 : Math.sin(t * .45) * .6, 0);
     u.miniM.value.makeTranslation(logo.position.x, logo.position.y, 0).multiply(m1.makeRotationY(logo.rotation.y)).multiply(m1.makeScale(tall * px / 2.4, tall * px / 2.4, tall * px / 2.4));
     const on = ease(clamp(u.toMap.value * 1.6 - .6, 0, 1)) * (1 - ease(u.toChaos.value));
-    mapGroup.visible = on > .01; landMat.opacity = on * .75; borderMat.opacity = on * clamp((zoom - 2) / 8, 0, .8);
+    mapGroup.visible = on > .01; landMat.opacity = on * .75;
+    for (const b of borders) { b.lit += ((b.id === country ? 1 : 0) - b.lit) * (still ? 1 : 1 - Math.exp(-dt * 5)); b.mat.opacity = on * b.lit * .85; for (const l of b.loops) l.visible = b.lit > .01; }
 
     grow = still ? 1 : clamp(grow + (u.toMap.value > .96 ? dt / 1.5 : -dt / .5), 0, 1); ribU.alpha.value = on; ribbons.visible = on > .01 && grow > 0;
     if (ribbons.visible) { const g = grow; grow = ease(g); drawLines(hx, hy + bob + tall * .52 + 6, dt, zoom); grow = g; }   // they start just under the foot of the Phi
@@ -296,14 +303,14 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     dust.visible = go > .005 && go < .999; dustU.go.value = go;
     logo.visible = arrive > .01; gold.opacity = arrive;
     renderer.render(scene, camera);
-    onFrame({ ready: on, zoom, shade: [(p.x + 1) / 2 * W - mb.left, gy - mb.top], project: at => { p.copy(onMap(at)).applyMatrix4(mapM).project(camera); return [(p.x + 1) / 2 * W - mb.left, (1 - p.y) / 2 * H - mb.top]; } });
+    onFrame({ ready: on, zoom, shade: [(p.x + 1) / 2 * W - mb.left, gy - mb.top, clamp((gy - mb.top - top - tall) / 20, 0, 1)], project: at => { p.copy(onMap(at)).applyMatrix4(mapM).project(camera); return [(p.x + 1) / 2 * W - mb.left, (1 - p.y) / 2 * H - mb.top]; } });
   }
   (function loop() { requestAnimationFrame(loop); if (!document.hidden) step(Math.min(clock.getDelta(), .05)); })();
 
   return {
-    look(name) { goal = { ...VIEWS[name] }; if (name === 'poland' && W < 821) goal.zoom *= 1.7; },
-    near(id, pin) { const p = PLACES[id]; const c = VIEWS.poland.c; goal = p.pl_ && !pin ? { c: p.at.map((v, i) => v + (c[i] - v) * .7), zoom: 14 } : { c: p.at, zoom: p.pl_ ? 16 : 3.4, pin }; },   // a closer look, with the surroundings still visible
-    dive(id) { const p = PLACES[id]; goal = { c: p.at, zoom: p.pl_ ? 90 : 24 }; },
+    look(name) { country = name === 'poland' ? 'pl' : ''; goal = { ...VIEWS[name] }; if (name === 'poland' && W < 821) goal.zoom *= 1.7; },
+    near(id, pin) { country = landOf(id); const p = PLACES[id]; const c = VIEWS.poland.c; goal = p.pl_ && !pin ? { c: p.at.map((v, i) => v + (c[i] - v) * .7), zoom: 14 } : { c: p.at, zoom: p.pl_ ? 16 : NEAR[p.land], pin }; },   // a closer look, with the surroundings still visible
+    dive(id) { country = landOf(id); const p = PLACES[id]; goal = { c: p.at, zoom: p.pl_ ? 90 : 24 }; },
     light(id) { hot = ids.indexOf(id); },
     set onFrame(f) { onFrame = f; },
   };
