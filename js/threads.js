@@ -22,8 +22,8 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
 
   // ---------- the web: threads stretched between knots, always the same composition
   let dice = 11; const die = (a, b) => { dice = (dice * 16807) % 2147483647; return a + (b - a) * dice / 2147483647; };
-  const knots = Array.from({ length: 24 }, (_, i) => V((i % 6 - 2.5) * 1.9 + die(-.8, .8), (Math.floor(i / 6) - 1.5) * 1.75 + die(-.7, .7), die(-2.2, 1.4)));
-  const pins = Array.from({ length: 30 }, (_, i) => V(Math.cos(i / 30 * TAU) * 11, Math.sin(i / 30 * TAU) * 7, die(-3, 1)));   // out of the picture
+  const knots = Array.from({ length: 36 }, (_, i) => V((i % 6 - 2.5) * 1.9 + die(-.8, .8), (Math.floor(i / 6) - 3) * 1.75 + die(-.7, .7), die(-3.4, 1.8)));
+  const pins = Array.from({ length: 30 }, (_, i) => V(Math.cos(i / 30 * TAU) * 11, Math.sin(i / 30 * TAU) * 9.5 - .8, die(-4, 1.6)));   // out of the picture
   const web = [];                                             // [from, to, 1 = the second, wider colour]
   knots.forEach((k, i) => {
     const mates = knots.map((q, j) => [q.distanceTo(k) * die(.7, 1.5), j]).sort((a, b) => a[0] - b[0]);
@@ -32,7 +32,7 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     for (const [, q] of out.slice(0, 2)) { web.push([k, q, 0]); if (die(0, 1) < .3) web.push([k, q.clone().add(V(die(-.5, .5), die(-.5, .5), 0)), 0]); }   // some run in pairs
   });
   for (let i = 0; i < 11; i++) { const a = Math.floor(die(0, 30)); web.push([pins[a], pins[(a + 11 + Math.floor(die(0, 8))) % 30], 1]); }
-  const SWAY = `vec3 sway(vec3 p, float t, float narrow){ p.x *= narrow; float q = .16 * sin(t * .09), e = .07 * sin(t * .07 + 1.); p.xz = mat2(cos(q), -sin(q), sin(q), cos(q)) * p.xz; p.yz = mat2(cos(e), -sin(e), sin(e), cos(e)) * p.yz; return p; }`;
+  const SWAY = `vec3 sway(vec3 p, float t, float narrow, float slide){ p.x *= narrow; p.y += slide * (2.4 + .55 * p.z); float q = .16 * sin(t * .09), e = .07 * sin(t * .07 + 1.); p.xz = mat2(cos(q), -sin(q), sin(q), cos(q)) * p.xz; p.yz = mat2(cos(e), -sin(e), sin(e), cos(e)) * p.yz; return p; }`;
 
   // ---------- Phi, built the way string art is built: straight threads between nails
   const phi = [];                                             // pairs of points
@@ -59,23 +59,22 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
   attr('position', chaos, 3); attr('form', form, 3); attr('seed', seed, 1);
   const u = {
     toForm: { value: 0 }, toMap: { value: 0 }, toChaos: { value: 0 }, time: { value: 0 }, breath: { value: 0 },
-    formM: { value: new THREE.Matrix4() }, miniM: { value: new THREE.Matrix4() }, narrow: { value: 1 }, thin: { value: new THREE.Color().setStyle(WEB.thin, THREE.LinearSRGBColorSpace) }, wide: { value: new THREE.Color().setStyle(WEB.wide, THREE.LinearSRGBColorSpace) },
+    formM: { value: new THREE.Matrix4() }, miniM: { value: new THREE.Matrix4() }, gone: { value: 0 }, narrow: { value: 1 }, slide: { value: 0 }, thin: { value: new THREE.Color().setStyle(WEB.thin, THREE.LinearSRGBColorSpace) }, wide: { value: new THREE.Color().setStyle(WEB.wide, THREE.LinearSRGBColorSpace) },
   };
   const threads = new THREE.LineSegments(geo, new THREE.ShaderMaterial({
     uniforms: u, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `attribute vec3 form; attribute float seed;
-      uniform float toForm, toMap, toChaos, time, breath, narrow; uniform vec3 thin, wide; uniform mat4 formM, miniM; varying float a; varying vec3 col;
+      uniform float toForm, toChaos, gone, time, breath, narrow, slide; uniform vec3 thin, wide; uniform mat4 formM; varying float a; varying vec3 col;
       ${SWAY}
       float st(float t){ return smoothstep(0., 1., clamp(t * 1.7 - seed * .7, 0., 1.)); }
       void main(){
-        float f = st(toForm), m = st(toMap), c = st(toChaos);
-        vec3 w = sway(position, time, narrow);
-        // on the way to the map the big Phi shrinks into the small one, which then hands over to the solid logo
-        vec3 p = mix(mix(mix(w, (formM * vec4(form, 1.)).xyz, f), (miniM * vec4(form, 1.)).xyz, m), w, c);
+        float f = st(toForm), c = st(toChaos);
+        vec3 w = sway(position, time, narrow, slide);
+        vec3 p = mix(mix(w, (formM * vec4(form, 1.)).xyz, f), w, c);
         gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
-        float loose = max((1. - f) * (1. - m), c);
+        float loose = max(1. - f, c);
         a = (.2 + .1 * breath) * (1. - smoothstep(.02, .3, loose));   // seen only once they close in on the Phi; the web is drawn separately
-        a *= 1. - smoothstep(.55, 1., toMap) * (1. - c);
+        a *= 1. - gone;
         vec3 gold = mix(vec3(.91,.72,.29), vec3(1.,.93,.76), seed * seed), uv = fract(seed * 47.) < .8 ? thin : wide;
         col = mix(gold, uv, loose);
       }`,
@@ -93,13 +92,13 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
   });
   const webGeo = new THREE.BufferGeometry(); webGeo.setIndex(webI);
   for (const [n, a, k] of [['position', webA, 3], ['far', webB, 3], ['key', webK, 4]]) webGeo.setAttribute(n, new THREE.BufferAttribute(a, k));
-  const webU = { time: u.time, narrow: u.narrow, thin: u.thin, wide: u.wide, page: { value: new THREE.Vector2(1, 1) }, seen: { value: 1 }, flood: { value: 0 } };
+  const webU = { time: u.time, narrow: u.narrow, slide: u.slide, thin: u.thin, wide: u.wide, page: { value: new THREE.Vector2(1, 1) }, seen: { value: 1 }, flood: { value: 0 } };
   const net = new THREE.Mesh(webGeo, new THREE.ShaderMaterial({
     uniforms: webU, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
-    vertexShader: `attribute vec3 far; attribute vec4 key; uniform float time, narrow; uniform vec2 page; varying float along, d, sd, kind, lw;
+    vertexShader: `attribute vec3 far; attribute vec4 key; uniform float time, narrow, slide; uniform vec2 page; varying float along, d, sd, kind, lw;
       ${SWAY}
       void main(){
-        vec4 a = projectionMatrix * viewMatrix * vec4(sway(position, time, narrow), 1.), b = projectionMatrix * viewMatrix * vec4(sway(far, time, narrow), 1.);
+        vec4 a = projectionMatrix * viewMatrix * vec4(sway(position, time, narrow, slide), 1.), b = projectionMatrix * viewMatrix * vec4(sway(far, time, narrow, slide), 1.);
         vec4 p = key.x < .5 ? a : b; vec2 t = normalize((b.xy / b.w - a.xy / a.w) * page);
         float pad = mix(5., 9., key.w); p.xy += vec2(-t.y, t.x) * key.y * pad * 2. / page * p.w;
         gl_Position = p; d = key.y * pad * p.w; lw = p.w; along = key.x * distance(position, far) * lw; sd = key.z; kind = key.w;
@@ -138,7 +137,7 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
       void main(){ gl_FragColor = vec4(line, alpha * g * clamp((1. - abs(r)) * ${(HALF + FEATHER).toFixed(2)} / ${FEATHER.toFixed(2)}, 0., 1.)); }`,
   }));
   ribbons.frustumCulled = false; ribbons.renderOrder = 4; scene.add(ribbons);
-  let hot = -1, grow = 0;
+  let hot = -1, grow = 0, drift = 0;
   const e3 = V(0, 0, 0), h3 = V(0, 0, 0);
   function drawLines(hx, hy, dt, zoom) {                            // hx, hy: where all lines start, in page pixels
     const far = Math.hypot(W, H) * 2;
@@ -163,6 +162,49 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     });
     ribGeo.attributes.position.needsUpdate = ribGeo.attributes.glow.needsUpdate = true;
   }
+
+  // ---------- how the big Phi becomes the small one: 1 = one blue line, 2 = dust as in an hourglass, 3 = the whole sign travels
+  let passage = 1;
+  const Q = 160, cordP = new Float32Array((Q + 1) * 6), cordR = new Float32Array((Q + 1) * 2), cordI = [];
+  for (let i = 0; i <= Q; i++) { cordR[i * 2] = 1; cordR[i * 2 + 1] = -1; if (i < Q) cordI.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }
+  const cordGeo = new THREE.BufferGeometry(); cordGeo.setIndex(cordI); cordGeo.setAttribute('position', new THREE.BufferAttribute(cordP, 3)); cordGeo.setAttribute('rim', new THREE.BufferAttribute(cordR, 1));
+  const cordU = { line: ribU.line, alpha: { value: 0 } }, CORD = 9;
+  const cord = new THREE.Mesh(cordGeo, new THREE.ShaderMaterial({
+    uniforms: cordU, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
+    vertexShader: `attribute float rim; varying float r; void main(){ r = rim; gl_Position = vec4(position.xy, 0., 1.); }`,
+    fragmentShader: `uniform vec3 line; uniform float alpha; varying float r;
+      void main(){ float d = abs(r) * ${CORD}.; gl_FragColor = vec4(line, alpha * max(clamp(1.9 - d, 0., 1.), .3 * exp(-d * .45) * (1. - abs(r)))); }`,
+  }));
+  cord.frustumCulled = false; cord.renderOrder = 4; scene.add(cord);
+  function drawCord(x0, y0, x1, y1, from, to) {               // one unbroken curve, seen between two moments of its way
+    const dy = y1 - y0, dx = x1 - x0, wave = Math.min(W * .07, 90);
+    const at = t => [x0 + dx * ease(t) + Math.sin(t * TAU) * wave * Math.sin(t * Math.PI), y0 + dy * t];
+    for (let i = 0; i <= Q; i++) {
+      const t = from + (to - from) * i / Q, [x, y] = at(t), [xa, ya] = at(t - .002), [xb, yb] = at(t + .002);
+      const k = CORD / (Math.hypot(xb - xa, yb - ya) || 1), tx = (xb - xa) * k, ty = (yb - ya) * k;
+      cordP.set([(x - ty) / W * 2 - 1, 1 - (y + tx) / H * 2, 0, (x + ty) / W * 2 - 1, 1 - (y - tx) / H * 2, 0], i * 6);
+    }
+    cordGeo.attributes.position.needsUpdate = true;
+  }
+  const G = 5200, grain = new Float32Array(G * 3), gSeed = new Float32Array(G);
+  for (let i = 0; i < G; i++) { const [a, b] = phi[Math.floor(Math.random() * N)]; a.clone().lerp(b, Math.random()).toArray(grain, i * 3); gSeed[i] = Math.random(); }
+  const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(grain, 3)); dustGeo.setAttribute('seed', new THREE.BufferAttribute(gSeed, 1));
+  const dustU = { formM: u.formM, miniM: u.miniM, line: ribU.line, go: { value: 0 }, dpr: { value: Math.min(devicePixelRatio, 2) } };
+  const dust = new THREE.Points(dustGeo, new THREE.ShaderMaterial({
+    uniforms: dustU, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `attribute float seed; uniform mat4 formM, miniM; uniform float go, dpr; uniform vec3 line; varying vec3 col; varying float a;
+      void main(){
+        float low = (1.3 - position.y) / 2.6, t = clamp(go * 1.9 - (1. - low) * .5 - seed * .4, 0., 1.), e = t * t * (3. - 2. * t);   // the lowest grains fall first
+        vec3 from = (formM * vec4(position, 1.)).xyz, to = (miniM * vec4(position, 1.)).xyz, axis = mix((formM * vec4(0., 0., 0., 1.)).xyz, (miniM * vec4(0., 0., 0., 1.)).xyz, e);
+        vec3 p = mix(from, to, e); float neck = 1. - .94 * pow(sin(3.14159 * e), .6);
+        p.x = axis.x + (p.x - axis.x) * neck + (fract(seed * 91.) - .5) * .05 * sin(3.14159 * e); p.z = axis.z + (p.z - axis.z) * neck;
+        gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); gl_PointSize = (1.3 + 1.5 * fract(seed * 37.)) * dpr;
+        col = mix(vec3(1., .8, .33), line * 1.25, .55 * sin(3.14159 * e) * step(.55, fract(seed * 13.)));
+        a = smoothstep(0., .08, go) * (1. - smoothstep(.9, 1., go)) * .8;
+      }`,
+    fragmentShader: `varying vec3 col; varying float a; void main(){ float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(col, a * (1. - smoothstep(.5, 1., d))); }`,
+  }));
+  dust.frustumCulled = false; scene.add(dust);
 
   // ---------- the map: land as a field of dots, Poland as one stretched outline
   const mapGroup = new THREE.Group(); mapGroup.matrixAutoUpdate = false; scene.add(mapGroup);
@@ -233,14 +275,20 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     [u.toForm, u.toMap, u.toChaos].forEach((x, i) => { x.value += (targets[i] - x.value) * (snap || still ? 1 : 1 - Math.exp(-dt * 7)); });
     // the flood: rises in about a second, fades over three, then the web rests in the dark
     const beat = (t + 7.2) % 8.5, flood = still ? .45 : ease(clamp(beat / 1.1, 0, 1)) * (1 - ease(clamp((beat - 1.6) / 3.2, 0, 1)));
-    const atTop = 1 - ease(clamp(u.toForm.value / .85, 0, 1)), atEnd = ease(u.toChaos.value), seen = Math.max(atTop, atEnd * .36);   // quieter behind the text
+    const atTop = 1 - ease(clamp(u.toForm.value / .85, 0, 1)), atEnd = ease(u.toChaos.value), seen = Math.max(atTop * .6, atEnd * .24);   // quieter behind the text
+    // parallax: while the page scrolls, near threads travel faster than far ones
+    if (!still) {
+      const goTo = atTop > .01 ? -hero.top / H : -ab.top / H - .5, ease_ = snap || Math.abs(goTo - u.slide.value) > 2.5 ? 1 : 1 - Math.exp(-dt * 6);
+      u.slide.value += (goTo - u.slide.value) * ease_; drift += (scrollY / H - drift) * (snap ? 1 : 1 - Math.exp(-dt * 6)); specks.position.y = drift * .45;
+    }
     webU.flood.value = flood; webU.seen.value = seen; webU.page.value.set(W, H); u.narrow.value = clamp(camera.aspect / 1.6, .6, 1.15); net.visible = seen > .01;
     renderer.setClearColor(sky.copy(dark).lerp(wash, flood * seen), 1);
 
     // Phi: breathing keeps the few-millimetre rise
-    p.copy(centre(pb)); const s = pb.height / H * vh / 2.75;
+    p.copy(centre(pb)); let s = pb.height / H * vh / 2.75, turn = spin; const phiX = (p.x / vw + .5) * W, phiFoot = (.5 - p.y / vh) * H + pb.height * 1.18 / 2.75, trip = ease(clamp(u.toMap.value / .92, 0, 1));
+    if (passage === 3) { p.lerp(logo.position, trip); s += (logo.scale.x * 70 - s) * trip; turn = spin % TAU; turn += (logo.rotation.y - turn) * trip; }
     u.formM.value.makeTranslation(p.x, p.y + (still ? 0 : (breath - .5) * .1 * s), 0)
-      .multiply(m1.makeRotationY(spin)).multiply(m1.makeScale(s, s, s));
+      .multiply(m1.makeRotationY(turn)).multiply(m1.makeScale(s, s, s));
 
     // map: fly towards the goal
     const k = snap || still ? 1 : 1 - Math.exp(-dt * 3.4);
@@ -266,9 +314,15 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     const on = ease(clamp(u.toMap.value * 1.6 - .6, 0, 1)) * (1 - ease(u.toChaos.value));
     mapGroup.visible = on > .01; landMat.opacity = on * .75; borderMat.opacity = on * clamp((zoom - 2) / 8, 0, .8);
 
-    grow = still ? 1 : clamp(grow + (u.toMap.value > .8 ? dt / 1.5 : -dt / .5), 0, 1); ribU.alpha.value = on; ribbons.visible = on > .01 && grow > 0;
+    grow = still ? 1 : clamp(grow + (u.toMap.value > .96 ? dt / 1.5 : -dt / .5), 0, 1); ribU.alpha.value = on; ribbons.visible = on > .01 && grow > 0;
     if (ribbons.visible) { const g = grow; grow = ease(g); drawLines(hx, hy + bob + tall * .52 + 6, dt, zoom); grow = g; }   // they start just under the foot of the Phi
-    logo.visible = on > .01; gold.opacity = on;
+    // the hand-over from the big Phi
+    const M = u.toMap.value, over = 1 - ease(u.toChaos.value), arrive = (passage === 2 ? ease(clamp((M - .6) / .38, 0, 1)) : ease(clamp((M - .78) / .2, 0, 1))) * over;
+    u.gone.value = passage === 3 ? ease(clamp((M - .8) / .18, 0, 1)) : ease(clamp(M / (passage === 2 ? .2 : .6), 0, 1));
+    cord.visible = passage === 1 && M > .01 && M < .995;
+    if (cord.visible) { drawCord(phiX, phiFoot, hx, hy - tall * .5, ease(clamp((M - .55) / .44, 0, 1)), ease(clamp(M / .78, 0, 1))); cordU.alpha.value = over * clamp(M * 12, 0, 1); }
+    dust.visible = passage === 2 && M > .005 && M < .999; dustU.go.value = M;
+    logo.visible = arrive > .01; gold.opacity = arrive;
     if (!still) { for (let i = 0; i < M; i++) { sp[i * 3 + 2] += speed[i] * dt; if (sp[i * 3 + 2] > 6) place(i, -40); } speckGeo.attributes.position.needsUpdate = true; }
     renderer.render(scene, camera);
     onFrame({ ready: on, zoom, shade: [(p.x + 1) / 2 * W - mb.left, gy - mb.top], project: at => { p.copy(onMap(at)).applyMatrix4(mapM).project(camera); return [(p.x + 1) / 2 * W - mb.left, (1 - p.y) / 2 * H - mb.top]; } });
@@ -281,6 +335,7 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     dive(id) { const p = PLACES[id]; goal = { c: p.at, zoom: p.pl_ ? 90 : 24 }; },
     paint(line) { ribU.line.value.setStyle(line, THREE.LinearSRGBColorSpace); },
     light(id) { hot = ids.indexOf(id); },
+    pass(n) { passage = n; },
     set onFrame(f) { onFrame = f; },
   };
 }

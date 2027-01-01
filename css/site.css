@@ -116,3 +116,6 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } #top { height: 100vh; } .pull { display: none; } #work[open] { animation: none; } * { transition: none !important; } }
 .under, #about { text-shadow: 0 0 5px #000, 0 0 10px #000, 0 0 18px #000; }   /* keeps words readable over the lit web */
+/* test version only: the switch between the three hand-overs of the Phi */
+#pass { position: fixed; z-index: 5; left: 16px; bottom: 14px; display: none; align-items: center; gap: .4rem; padding: .3rem .4rem .3rem .9rem; border-radius: 99px; background: #000c; box-shadow: 0 0 0 1px var(--line); color: var(--muted); font-size: .92rem; } .webgl #pass { display: flex; }
+#pass button { width: 40px; height: 40px; border-radius: 50%; text-align: center; color: var(--text); } #pass button[aria-pressed="true"] { background: var(--gold); color: #000; font-weight: 600; }
