@@ -22,13 +22,13 @@ const home = id => PLACES[id].pl_ ? 'poland' : 'world';
 function hover(b, id) {
   const on = () => { if (!quiet) near(id); };
   b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') on(); }); b.addEventListener('focus', on);
-  b.addEventListener('pointerleave', () => away(180)); b.addEventListener('blur', () => away(180));
+  b.addEventListener('pointerleave', () => away(700)); b.addEventListener('blur', () => away(180));
 }
 function go(l) { level = l; stage?.look(l); back.hidden = l === 'world'; }
 
 // Pointing at a place brings the map closer, pointing away sends it back to the whole world.
 const touch = matchMedia('(hover: none)').matches;
-let quiet = false, leaving = 0, settled = 0, wait = 0, wish = null, target = '', last = [0, 0];
+let quiet = false, leaving = 0, settled = 0, wait = 0, tidy = 0, wish = null, target = '', last = [0, 0];
 const map = $('#map'), works = $('#works');
 function stay() { clearTimeout(leaving); leaving = 0; }
 function away(ms) { if (!leaving && open < 0) leaving = setTimeout(() => { leaving = 0; target = ''; stage?.light(''); fold(); go('world'); }, ms); }
@@ -92,11 +92,14 @@ map.addEventListener('pointermove', e => {
   }, 120); }
   if (hit) return stay();
   if (!target) return;
-  if (swarm && dist(marks.find(m => m.id === swarm.id)) < swarm.reach) return stay();
-  const close = target === 'poland' ? marks.filter(m => m.level === 'poland') : marks.filter(m => m.id === target);
-  if (close.some(m => dist(m) < (target === 'poland' ? 110 : 45))) stay(); else away(target === 'poland' ? 450 : 200);
+  // the map stays close while the pointer travels over it, so another place can be reached; only its rim sends it back to the world
+  const rim = x < 60 || x > b.width - 60 || y < 20 || y > b.height - 24;
+  if (rim && dist(shown[0] ?? {}) > 45) away(400); else stay();
+  const left = swarm && home(swarm.id) === 'poland' && dist(marks.find(m => m.id === swarm.id)) > swarm.reach;
+  if (!left) { clearTimeout(tidy); tidy = 0; }                 // in Poland the pictures go back up, so they don't cover the other towns
+  else if (!tidy) tidy = setTimeout(() => { tidy = 0; if (!swarm) return; fold(); target = 'poland'; stage?.light(''); }, 300);
 });
-map.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { clearTimeout(wait); wish = null; away(180); } });
+map.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { clearTimeout(wait); wish = null; away(700); } });
 
 // ---------- language
 function speak(l) {
@@ -169,7 +172,7 @@ $('#copy').onclick = async e => {
 
 speak(lang); go('world');
 try {
-  const { start } = await import('./threads.js?v=21');
+  const { start } = await import('./threads.js?v=22');
   stage = start({ canvas: $('#stage'), phiSlot: $('#phi'), mapSlot: map, works, about: $('#about') });
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('webgl')));   // after the first picture is drawn
   stage.onFrame = ({ ready, zoom, shade, project }) => {
