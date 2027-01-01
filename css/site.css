@@ -44,8 +44,6 @@ html:not(.webgl) #phi { background: url(../phi.jpg) center / contain no-repeat; 
 
 /* works: round pictures in rows above the map, both on one screen */
 #works { overflow-x: clip; min-height: max(100vh, 46rem); display: flex; flex-direction: column; padding: 5rem var(--pad) 1.5rem; }
-.intro::before { content: ""; position: absolute; z-index: -1; inset: -5rem calc(var(--pad) * -1) -1.2rem; background: linear-gradient(transparent, #000 4rem, #000 calc(100% - 2rem), transparent); opacity: 0; transition: opacity .5s; }   /* keeps the pictures readable while the map is close */
-.zoomed .intro::before { opacity: 1; }
 .intro { isolation: isolate; position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 2.4rem; align-items: baseline; }
 #works h2 { font-size: clamp(2.1rem, 4vw, 3.4rem); }
 #works .hint { color: var(--muted); }
@@ -115,4 +113,4 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5
   #close { left: 20px; right: auto; text-shadow: 0 0 6px #000, 0 0 3px #000; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } #top { height: 100vh; } .pull { display: none; } #work[open] { animation: none; } * { transition: none !important; } }
-.under, #about { text-shadow: 0 0 5px #000, 0 0 10px #000, 0 0 18px #000; }   /* keeps words readable over the lit web */
+.under, #about, .intro, #contact { text-shadow: 0 0 5px #000, 0 0 10px #000, 0 0 18px #000; }   /* keeps words readable over the lit web */
