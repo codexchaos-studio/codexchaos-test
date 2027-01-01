@@ -126,7 +126,7 @@ $('#copy').onclick = async e => {
 
 speak(lang); go('world');
 try {
-  const { start } = await import('./threads.js?v=14');
+  const { start } = await import('./threads.js?v=15');
   stage = start({ canvas: $('#stage'), phiSlot: $('#phi'), mapSlot: map, works, about: $('#about') });
   document.documentElement.classList.add('webgl'); stage.paint(LINE);
   stage.onFrame = ({ ready, zoom, shade, project }) => {

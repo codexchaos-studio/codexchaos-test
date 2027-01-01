@@ -22,17 +22,22 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
 
   // ---------- the web: threads stretched between knots, always the same composition
   let dice = 11; const die = (a, b) => { dice = (dice * 16807) % 2147483647; return a + (b - a) * dice / 2147483647; };
-  const knots = Array.from({ length: 36 }, (_, i) => V((i % 6 - 2.5) * 1.9 + die(-.8, .8), (Math.floor(i / 6) - 3) * 1.75 + die(-.7, .7), die(-3.4, 1.8)));
-  const pins = Array.from({ length: 30 }, (_, i) => V(Math.cos(i / 30 * TAU) * 11, Math.sin(i / 30 * TAU) * 9.5 - .8, die(-4, 1.6)));   // out of the picture
-  const web = [];                                             // [from, to, 1 = the second, wider colour]
+  // The web runs along the whole page: every knot has its moment, the scroll position (in screens) at which it passes the middle.
+  const SCREENS = 9, pace = z => 2.6 + .31 * z;               // how fast a depth moves with the page: the near ones faster
+  const knot = (x, when, z) => Object.assign(V(x, -when * pace(z), z), { when });
+  const knots = Array.from({ length: 66 }, (_, i) => knot((i % 6 - 2.5) * 1.9 + die(-.8, .8), (Math.floor(i / 6) - .5) * .95 + die(-.3, .3), die(-3.4, 1.8)));
+  const pins = Array.from({ length: 44 }, (_, i) => knot(i % 2 ? 11 : -11, (Math.floor(i / 2) - 2) * .5 + die(-.2, .2), die(-3.4, 1.6)));   // out of the picture, left and right
+  const apart = (a, b) => Math.hypot(a.x - b.x, (a.when - b.when) * 2.6, a.z - b.z), web = [];   // [from, to, 1 = the second, wider colour]
+  const nearest = (k, from) => from.filter(q => q !== k).map(q => [apart(q, k) * die(.65, 1.5), q]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   knots.forEach((k, i) => {
-    const mates = knots.map((q, j) => [q.distanceTo(k) * die(.7, 1.5), j]).sort((a, b) => a[0] - b[0]);
-    for (const [, j] of mates.slice(1, 5)) if (j > i) web.push([k, knots[j], 0]);
-    const out = pins.map(q => [q.distanceTo(k) * die(.6, 1.6), q]).sort((a, b) => a[0] - b[0]);
-    for (const [, q] of out.slice(0, 2)) { web.push([k, q, 0]); if (die(0, 1) < .3) web.push([k, q.clone().add(V(die(-.5, .5), die(-.5, .5), 0)), 0]); }   // some run in pairs
+    for (const q of nearest(k, knots).slice(0, 4)) if (knots.indexOf(q) > i) web.push([k, q, 0]);
+    for (const q of nearest(k, pins).slice(0, 2)) { web.push([k, q, 0]); if (die(0, 1) < .3) { const t = q.clone().add(V(0, die(-.5, .5), 0)); t.when = q.when; web.push([k, t, 0]); } }   // some run in pairs
+    const far = knots.filter(q => Math.abs(q.when - k.when - 1.9) < .5); if (far.length && die(0, 1) < .5) web.push([k, far[Math.floor(die(0, far.length))], 0]);   // long ones, steep across the screen
   });
-  for (let i = 0; i < 11; i++) { const a = Math.floor(die(0, 30)); web.push([pins[a], pins[(a + 11 + Math.floor(die(0, 8))) % 30], 1]); }
-  const SWAY = `vec3 sway(vec3 p, float t, float narrow, float slide){ p.x *= narrow; p.y += slide * (2.4 + .55 * p.z); float q = .16 * sin(t * .09), e = .07 * sin(t * .07 + 1.); p.xz = mat2(cos(q), -sin(q), sin(q), cos(q)) * p.xz; p.yz = mat2(cos(e), -sin(e), sin(e), cos(e)) * p.yz; return p; }`;
+  for (let i = 0; i < 26; i++) { const a = pins[Math.floor(i / 26 * 20) * 2], b = pins.filter((q, j) => j % 2 && Math.abs(q.when - a.when) < 1.5); web.push([a, b[Math.floor(die(0, b.length))], 1]); }
+  for (let i = 0; i < 12; i++) { const a = knots[Math.floor(i / 12 * 54)], b = knots.filter(q => q.when > a.when + 1.2 && q.when < a.when + 2.4); if (b.length) web.push([a, b[Math.floor(die(0, b.length))], 1]); }
+  const opening = web.filter(([a, b]) => Math.min(a.when, b.when) < .9);   // what is on screen at the top of the page
+  const SWAY = `vec3 sway(vec3 p, float t, float narrow, float slide){ p.x *= narrow; p.y += slide * (2.6 + .31 * p.z); float q = .16 * sin(t * .09), e = .07 * sin(t * .07 + 1.); p.xz = mat2(cos(q), -sin(q), sin(q), cos(q)) * p.xz; p.yz = mat2(cos(e), -sin(e), sin(e), cos(e)) * p.yz; return p; }`;
 
   // ---------- Phi, built the way string art is built: straight threads between nails
   const phi = [];                                             // pairs of points
@@ -49,7 +54,7 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
 
   const chaos = new Float32Array(N * 6), form = new Float32Array(N * 6), seed = new Float32Array(N * 2);
   for (let i = 0; i < N; i++) {
-    const [a, b] = web[i % web.length], n = Math.floor(N / web.length), k = Math.floor(i / web.length) % n;   // each thread of the Phi starts as a piece of the web
+    const [a, b] = opening[i % opening.length], n = Math.ceil(N / opening.length), k = Math.floor(i / opening.length) % n;   // each thread of the Phi starts as a piece of the web
     a.clone().lerp(b, k / n).toArray(chaos, i * 6); a.clone().lerp(b, (k + 1) / n).toArray(chaos, i * 6 + 3);
     phi[i][0].toArray(form, i * 6); phi[i][1].toArray(form, i * 6 + 3);
     seed[i * 2] = seed[i * 2 + 1] = Math.random();
@@ -110,7 +115,7 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
         float s = along / lw, px = abs(d / lw), way = sd < .5 ? 1. : -1., o = sd * 311.;
         float run = smoothstep(.74, .9, noise(s * .8 + o - time * way * .55)) * smoothstep(.3, .7, noise(s * 3.1 + o * 2. + time * .7));   // longer strokes of light
         float glint = smoothstep(.86, .97, noise(s * 5. + o * 3. - time * way * 1.9));                                                        // short sparks
-        float lit = .09 + .95 * max(run, glint * .9) + flood * (.42 + .4 * noise(s * .5 + o + time * .3));
+        float lit = .25 + .75 * max(run, glint * .9) + flood * (.26 + .4 * noise(s * .5 + o + time * .3));
         float half_ = mix(.55, 1.25, kind), core = clamp((half_ + .7 - px) / .7, 0., 1.), halo = exp(-px * mix(.75, .42, kind)) * .28 * smoothstep(.15, .8, lit);
         vec3 c = mix(thin, wide, kind); c = mix(c, vec3(1.), .3 * max(run, glint) * (1. - kind));
         gl_FragColor = vec4(c, min(lit, 1.) * (core + halo) * seen);
@@ -184,6 +189,19 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
   }));
   dust.frustumCulled = false; scene.add(dust);
 
+  // the same golden grains hang in the air all along the page, sinking slowly; the field wraps, so it never runs out
+  const AIR = 420, air = new Float32Array(AIR * 3), airSeed = new Float32Array(AIR);
+  for (let i = 0; i < AIR; i++) { air.set([rnd(8), rnd(6), -3.4 + Math.random() * 5.2], i * 3); airSeed[i] = Math.random(); }
+  const airU = { slide: u.slide, t: { value: 0 }, dpr: dustU.dpr };
+  const grains = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(air, 3)).setAttribute('seed', new THREE.BufferAttribute(airSeed, 1)), new THREE.ShaderMaterial({
+    uniforms: airU, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `attribute float seed; uniform float slide, t, dpr; varying float a;
+      void main(){ vec3 p = position; p.y = mod(p.y + 6. + slide * (2.6 + .31 * p.z) - t * (.04 + .1 * seed), 12.) - 6.; p.x += .12 * sin(t * .3 + seed * 40.);
+        gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); gl_PointSize = (1.5 + 1.7 * fract(seed * 37.)) * dpr; a = .35 + .4 * fract(seed * 17.) + .15 * sin(t * (.6 + seed) + seed * 60.); }`,
+    fragmentShader: `varying float a; void main(){ float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(1., .8, .33, a * (1. - smoothstep(.5, 1., d))); }`,
+  }));
+  grains.frustumCulled = false; scene.add(grains);
+
   // ---------- the map: land as a field of dots, Poland as one stretched outline
   const mapGroup = new THREE.Group(); mapGroup.matrixAutoUpdate = false; scene.add(mapGroup);
   const land = new Float32Array(LAND.length / 2 * 3);
@@ -195,6 +213,7 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
   const borderMat = new THREE.LineBasicMaterial({ color: 0x8d8371, transparent: true, depthTest: false });
   const landDots = new THREE.Points(landGeo, landMat);
   const outline = new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(border, 3)), borderMat);
+  const edge = new THREE.Plane(); renderer.localClippingEnabled = true; landMat.clippingPlanes = borderMat.clippingPlanes = [edge];
   landDots.frustumCulled = outline.frustumCulled = false; mapGroup.add(landDots, outline);
 
   // ---------- the small solid Phi above the map: two interlaced rings and a stem, in the proportions of the logo
@@ -253,13 +272,14 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     [u.toForm, u.toMap, u.toChaos].forEach((x, i) => { x.value += (targets[i] - x.value) * (snap || still ? 1 : 1 - Math.exp(-dt * 7)); });
     // the flood: rises in about a second, fades over three, then the web rests in the dark
     const beat = (t + 7.2) % 8.5, flood = still ? .45 : ease(clamp(beat / 1.1, 0, 1)) * (1 - ease(clamp((beat - 1.6) / 3.2, 0, 1)));
-    const atTop = 1 - ease(clamp(u.toForm.value / .85, 0, 1)), atEnd = ease(u.toChaos.value), seen = Math.max(atTop * .6, atEnd * .24);   // quieter behind the text
+    // the web never goes out: brightest at the top, calmer behind the Phi, the map and the texts
+    const calm = ease(clamp(u.toForm.value / .85, 0, 1)), seen = .6 - .24 * calm - .06 * ease(u.toMap.value) - .04 * ease(u.toChaos.value);
     // parallax: while the page scrolls, near threads travel faster than far ones
     if (!still) {
-      const goTo = atTop > .01 ? -hero.top / H : -ab.top / H - .5, ease_ = snap || Math.abs(goTo - u.slide.value) > 2.5 ? 1 : 1 - Math.exp(-dt * 6);
-      u.slide.value += (goTo - u.slide.value) * ease_; drift += (scrollY / H - drift) * (snap ? 1 : 1 - Math.exp(-dt * 6)); specks.position.y = drift * .45;
+      drift += (scrollY / H - drift) * (snap ? 1 : 1 - Math.exp(-dt * 6)); specks.position.y = drift * .45;
+      u.slide.value = drift * Math.min(1, (SCREENS - 1) / (document.documentElement.scrollHeight / H));
     }
-    webU.flood.value = flood; webU.seen.value = seen; webU.page.value.set(W, H); u.narrow.value = clamp(camera.aspect / 1.6, .6, 1.15); net.visible = seen > .01;
+    webU.flood.value = flood; webU.seen.value = seen; webU.page.value.set(W, H); u.narrow.value = clamp(camera.aspect / 1.6, .6, 1.15);
     renderer.setClearColor(sky.copy(dark).lerp(wash, flood * seen), 1);
 
     // Phi: breathing keeps the few-millimetre rise
@@ -280,6 +300,7 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     } else { view.x += (goal.c[0] - view.x) * k; view.y += (goal.c[1] - view.y) * k; }
     mapM.makeTranslation(p.x, p.y, 0).multiply(m1.makeRotationX(-TILT))
       .multiply(m2.makeScale(fit, fit, fit)).multiply(m1.makeTranslation(-view.x * K, -view.y * K, 0));
+    { const Y = (.5 - mb.top / H) * vh; edge.set(h3.set(0, -8, -Y), 8 * Y).normalize(); }   // the land stays below the pictures
     mapGroup.matrix.copy(mapM); mapGroup.matrixWorldNeedsUpdate = true;
     // the small Phi floats above Gdansk and stays on the map when Gdansk is out of view
     p.copy(onMap(GDANSK)).applyMatrix4(mapM).project(camera);
@@ -295,8 +316,8 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     if (ribbons.visible) { const g = grow; grow = ease(g); drawLines(hx, hy + bob + tall * .52 + 6, dt, zoom); grow = g; }   // they start just under the foot of the Phi
     // the hand-over from the big Phi
     const M = u.toMap.value, arrive = ease(clamp((M - .6) / .38, 0, 1)) * (1 - ease(u.toChaos.value));
-    u.gone.value = ease(clamp(M / .2, 0, 1));
-    dust.visible = M > .005 && M < .999; dustU.go.value = M;
+    u.gone.value = ease(clamp((M - .55) / .4, 0, 1));
+    dust.visible = M > .005 && M < .999; dustU.go.value = M; if (!still) airU.t.value += dt;
     logo.visible = arrive > .01; gold.opacity = arrive;
     if (!still) { for (let i = 0; i < M; i++) { sp[i * 3 + 2] += speed[i] * dt; if (sp[i * 3 + 2] > 6) place(i, -40); } speckGeo.attributes.position.needsUpdate = true; }
     renderer.render(scene, camera);
