@@ -171,7 +171,7 @@ speak(lang); go('world');
 try {
   const { start } = await import('./threads.js?v=17');
   stage = start({ canvas: $('#stage'), phiSlot: $('#phi'), mapSlot: map, works, about: $('#about') });
-  document.documentElement.classList.add('webgl'); stage.paint(LINE);
+  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('webgl'))); stage.paint(LINE);   // after the first picture is drawn
   stage.onFrame = ({ ready, zoom, shade, project }) => {
     works.classList.toggle('zoomed', zoom > 1.3);
     labels.style.opacity = open > -1 ? 0 : ready; labels.inert = ready < .6 || open > -1;
@@ -184,5 +184,5 @@ try {
     }
     const m = swarm && marks.find(x => x.id === swarm.id); if (m?.xy) swarm.box.style.transform = `translate(${m.xy[0]}px,${m.xy[1]}px)`;
   };
-} catch (err) { console.warn('3D view unavailable, showing the list only', err); }
+} catch (err) { document.documentElement.classList.add('no3d'); console.warn('3D view unavailable, showing the list only', err); }
 route();
