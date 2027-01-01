@@ -11,7 +11,7 @@ const GDANSK = [18.65, 54.35], K = 3.2 / 180;                 // map units per d
 const onMap = ([lon, lat], z = 0) => V(lon * K, lat * K, z);
 // view presets: centre of the picture and zoom
 const TILT = .86;                                             // the map lies back, the Phi floats above it
-const NEAR = { mx: 3.4, cn: 3.4, nl: 20, ch: 18, lt: 16, hu: 15 };   // how close the map comes, so that the whole country fits
+const NEAR = { mx: 3.4, cn: 3.4, nl: 13, ch: 13, lt: 13, hu: 13 };   // how close the map comes: the whole country fits and the neighbouring points stay in view
 const VIEWS = { world: { c: [12, 15], zoom: 1 }, poland: { c: [19.2, 52.3], zoom: 12.5 } };
 
 export function start({ canvas, phiSlot, mapSlot, works, about }) {
