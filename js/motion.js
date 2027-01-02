@@ -34,7 +34,7 @@ if (gsap && ScrollTrigger && ScrambleTextPlugin && SplitText && !matchMedia('(pr
     else { const s = SplitText.create(e, { type: 'lines', mask: 'lines' }); t = play({ done: () => s.revert() }, gsap.from(s.lines, { yPercent: 110, duration: .9, delay, ease: 'power3.out', stagger: .09 })); }
     t.owner = e;
   };
-  document.querySelectorAll('.step').forEach(step => {         // the text arrives together with its shape, from above and from below
+  document.querySelectorAll('.step').forEach(step => { if (!step.querySelector('h2')) return;   // the text arrives together with its shape, from above and from below
     const go = () => { tell(step.querySelector('h2')); tell(step.querySelector('p'), .15); };
     ScrollTrigger.create({ trigger: step, start: () => `top ${innerWidth < 821 ? 62 : 42}%`, end: () => `bottom ${innerWidth < 821 ? 78 : 58}%`, onEnter: go, onEnterBack: go });
   });
