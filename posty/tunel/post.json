@@ -1,0 +1,75 @@
+{
+ "nr": 5,
+ "data": "2027-02-02",
+ "podpis": "",
+ "pl": {
+  "tytul": "Tunel",
+  "miejsce": "Lumina Park, Budapeszt",
+  "zajawka": "Tunel z zielonych i niebieskich nici. Można przez niego przejść.",
+  "tekst": [
+   "Tunel z zielonych i niebieskich nici. Można przez niego przejść.",
+   "Nici napięte na ramie tworzą owalne okna, jedno za drugim. Z zewnątrz widać przez nie drugą ścianę i wzór się podwaja.",
+   "W środku wszystkie linie biegną do jednego punktu na końcu."
+  ]
+ },
+ "en": {
+  "tytul": "Tunnel",
+  "miejsce": "Lumina Park, Budapest",
+  "zajawka": "A tunnel of green and blue threads. You can walk through it.",
+  "tekst": [
+   "A tunnel of green and blue threads. You can walk through it.",
+   "Threads stretched on a frame form oval windows, one after another. From the outside you see the other wall through them and the pattern doubles.",
+   "Inside, all the lines run to a single point at the end."
+  ]
+ },
+ "zdjecia": [
+  {
+   "plik": "01",
+   "pl": "Cały Tunel z boku",
+   "en": "The whole Tunnel from the side",
+   "fot": "",
+   "w": 2000,
+   "h": 1500
+  },
+  {
+   "plik": "02",
+   "pl": "Wnętrze Tunelu",
+   "en": "Inside the Tunnel",
+   "fot": "",
+   "w": 2000,
+   "h": 1500
+  },
+  {
+   "plik": "03",
+   "pl": "Widok z rogu, w tle światła parku",
+   "en": "View from the corner, park lights behind",
+   "fot": "",
+   "w": 2000,
+   "h": 1500
+  },
+  {
+   "plik": "04",
+   "pl": "Ściana i dach od środka",
+   "en": "Wall and roof from the inside",
+   "fot": "",
+   "w": 2000,
+   "h": 1500
+  },
+  {
+   "plik": "05",
+   "pl": "Detal: owalne okna z nici",
+   "en": "Detail: oval windows of thread",
+   "fot": "",
+   "w": 1320,
+   "h": 864
+  },
+  {
+   "plik": "06",
+   "pl": "Detal: nici na ramie",
+   "en": "Detail: threads on the frame",
+   "fot": "",
+   "w": 1200,
+   "h": 1170
+  }
+ ]
+}

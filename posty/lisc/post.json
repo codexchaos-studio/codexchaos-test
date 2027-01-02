@@ -1,0 +1,107 @@
+{
+ "nr": 13,
+ "data": "2027-03-22",
+ "podpis": "DECODEtheCODE",
+ "pl": {
+  "tytul": "Liść",
+  "miejsce": "APM, Hongkong, 2019",
+  "zajawka": "Jeden liść z nici dla galerii APM.",
+  "tekst": [
+   "Jeden liść z nici dla galerii APM.",
+   "Dwa skrzydła wyrastają z jednego punktu i otwierają się ku górze. Zielone nici, na czubku czerwień.",
+   "Lampa UV jest ukryta u nasady. Świeci od dołu i cały liść wygląda, jakby światło szło w nim jak sok."
+  ]
+ },
+ "en": {
+  "tytul": "Leaf",
+  "miejsce": "APM, Hong Kong, 2019",
+  "zajawka": "A single leaf of thread for the APM mall.",
+  "tekst": [
+   "A single leaf of thread for the APM mall.",
+   "Two wings grow from one point and open upwards. Green threads, red at the tip.",
+   "The UV lamp is hidden at the base. It shines from below and the light seems to rise through the leaf like sap."
+  ]
+ },
+ "zdjecia": [
+  {
+   "plik": "01",
+   "pl": "Cały Liść",
+   "en": "The whole Leaf",
+   "fot": "",
+   "w": 1500,
+   "h": 2000
+  },
+  {
+   "plik": "02",
+   "pl": "Liść z boku",
+   "en": "The Leaf from the side",
+   "fot": "",
+   "w": 1500,
+   "h": 2000
+  },
+  {
+   "plik": "03",
+   "pl": "Widok z góry",
+   "en": "View from above",
+   "fot": "",
+   "w": 1500,
+   "h": 2000
+  },
+  {
+   "plik": "04",
+   "pl": "Oba skrzydła",
+   "en": "Both wings",
+   "fot": "",
+   "w": 1500,
+   "h": 2000
+  },
+  {
+   "plik": "05",
+   "pl": "Przezroczyste płaszczyzny nici",
+   "en": "Transparent planes of thread",
+   "fot": "",
+   "w": 1500,
+   "h": 2000
+  },
+  {
+   "plik": "06",
+   "pl": "Skręt liścia",
+   "en": "The twist of the leaf",
+   "fot": "",
+   "w": 1500,
+   "h": 2000
+  },
+  {
+   "plik": "07",
+   "pl": "Nici z bliska i lampa UV u nasady",
+   "en": "Threads up close and the UV lamp at the base",
+   "fot": "",
+   "w": 1500,
+   "h": 2000
+  },
+  {
+   "plik": "08",
+   "pl": "Liść w ciemności",
+   "en": "The Leaf in the dark",
+   "fot": "",
+   "w": 1350,
+   "h": 1800
+  },
+  {
+   "plik": "09",
+   "pl": "Detal: czerwony czubek",
+   "en": "Detail: the red tip",
+   "fot": "",
+   "w": 2000,
+   "h": 1911
+  },
+  {
+   "plik": "10",
+   "pl": "Detal: zielone nici",
+   "en": "Detail: green threads",
+   "fot": "",
+   "w": 1555,
+   "h": 2000
+  }
+ ]
+}

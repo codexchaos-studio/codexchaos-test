@@ -1,7 +1,7 @@
 // A web of threads under moving light (after Marta's installation) -> Phi -> map of works -> the web again.
 import * as THREE from './vendor/three.module.min.js';
 import { LAND, POLAND, COUNTRIES } from './geo.js?v=2';
-import { WORKS, PLACES, WEB, LINE } from './content.js?v=17';
+import { WORKS, PLACES, WEB, LINE } from './content.js?v=19';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -14,7 +14,7 @@ const TILT = .86;                                             // the map lies ba
 const NEAR = { mx: 3.4, cn: 3.4, nl: 13, ch: 13, lt: 13, hu: 13 };   // how close the map comes: the whole country fits and the neighbouring points stay in view
 const VIEWS = { world: { c: [12, 15], zoom: 1 }, poland: { c: [19.2, 52.3], zoom: 12.5 } };
 
-export function start({ canvas, phiSlot, mapSlot, works, about }) {
+export function start({ canvas, phiSlot, mapSlot, works, about, story }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setClearColor(0x000000, 1);
@@ -51,7 +51,17 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
   for (let i = 0; i < 110; i++) {                             // the stem: a twisted bundle, narrow in the waist
     phi.push([hoop(i, 1.18, .27), hoop(i + 40, -1.18, .27)], [hoop(i, 1.18, .27), hoop(i + 1, 1.18, .27)], [hoop(i, -1.18, .27), hoop(i + 1, -1.18, .27)]);
   }
-  const N = phi.length, ids = Object.keys(PLACES);
+  const N = phi.length;
+  // What the logo becomes between the start and the map. Same threads, always straight, tied to other nails (shapes after Marta's works).
+  const turned = (i, n, a, r, y) => V(r * Math.cos(i / n * TAU + a), y, r * Math.sin(i / n * TAU + a));
+  const petal = (k, t, side) => { const a = k / 8 * TAU + .2, far = .1 + 1.3 * t, w = side * .44 * Math.sin(Math.PI * Math.pow(t, .8)); return V(far * Math.cos(a) - w * Math.sin(a), far * Math.sin(a) + w * Math.cos(a), .55 * t * t - .2 + (k % 2) * .16); };
+  const rail = (x, r) => V(x * 1.65, .96 - r * .64 + .13 * Math.sin(x * 3.4 + r * .8), .36 * Math.sin(x * 4.6 + r * 1.1));
+  const shapes = [
+    i => i % 7 === 6 ? [turned(i, N, 0, 1.02, i % 2 ? 1.15 : -1.15), turned(i + 7, N, 0, 1.02, i % 2 ? 1.15 : -1.15)] : [turned(i, N, 0, 1.02, 1.15), turned(i, N, i % 2 ? 2.3 : -2.3, 1.02, -1.15)],   // the twist
+    i => { const k = i % 8, t = Math.floor(i / 8) / (N / 8); return [petal(k, t, 1), petal(k, (t + .42) % 1, -1)]; },   // the flower
+    i => { const r = i % 10, x = i / N * 2 - 1; return r === 9 ? [rail(x, Math.floor(i / 10) % 4), rail(Math.min(1, x + 80 / N), Math.floor(i / 10) % 4)] : [rail(x, r % 3), rail(x, r % 3 + 1)]; },   // the curtain
+  ].map(f => { const a = new Float32Array(N * 6); for (let i = 0; i < N; i++) { const [p, q] = f(i); p.toArray(a, i * 6); q.toArray(a, i * 6 + 3); } return a; });
+  const ids = Object.keys(PLACES);
 
   const chaos = new Float32Array(N * 6), form = new Float32Array(N * 6), seed = new Float32Array(N * 2);
   for (let i = 0; i < N; i++) {
@@ -62,26 +72,31 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
   }
   const geo = new THREE.BufferGeometry();
   const attr = (n, a, s) => geo.setAttribute(n, new THREE.BufferAttribute(a, s));
-  attr('position', chaos, 3); attr('form', form, 3); attr('seed', seed, 1);
+  attr('position', chaos, 3); attr('form', form, 3); attr('seed', seed, 1); shapes.forEach((a, i) => attr('shape' + (i + 1), a, 3));
   const u = {
-    toForm: { value: 0 }, toMap: { value: 0 }, toChaos: { value: 0 }, time: { value: 0 }, breath: { value: 0 },
+    toForm: { value: 0 }, at: { value: 0 }, dense: { value: .4 }, toMap: { value: 0 }, toChaos: { value: 0 }, time: { value: 0 }, breath: { value: 0 },
     formM: { value: new THREE.Matrix4() }, miniM: { value: new THREE.Matrix4() }, gone: { value: 0 }, narrow: { value: 1 }, slide: { value: 0 }, thin: { value: new THREE.Color().setStyle(WEB.thin, THREE.LinearSRGBColorSpace) }, wide: { value: new THREE.Color().setStyle(WEB.wide, THREE.LinearSRGBColorSpace) }, violet: { value: new THREE.Color().setStyle(WEB.violet, THREE.LinearSRGBColorSpace) },
   };
   const threads = new THREE.LineSegments(geo, new THREE.ShaderMaterial({
     uniforms: u, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
-    vertexShader: `attribute vec3 form; attribute float seed;
-      uniform float toForm, toChaos, gone, time, breath, narrow, slide; uniform vec3 thin, wide, violet; uniform mat4 formM; varying float a; varying vec3 col;
+    vertexShader: `attribute vec3 form, shape1, shape2, shape3; attribute float seed;
+      uniform float at, dense, toForm, toChaos, gone, time, breath, narrow, slide; uniform vec3 thin, wide, violet; uniform mat4 formM; varying float a; varying vec3 col;
       ${SWAY}
       float st(float t){ return smoothstep(0., 1., clamp(t * 1.7 - seed * .7, 0., 1.)); }
       void main(){
         float f = st(toForm), c = st(toChaos);
         vec3 w = sway(position, time, narrow, slide);
-        vec3 p = mix(mix(w, (formM * vec4(form, 1.)).xyz, f), w, c);
+        vec3 s = mix(form, shape1, st(clamp(at, 0., 1.))); s = mix(s, shape2, st(clamp(at - 1., 0., 1.))); s = mix(s, shape3, st(clamp(at - 2., 0., 1.))); s = mix(s, form, st(clamp(at - 3., 0., 1.)));
+        vec3 p = mix(mix(w, (formM * vec4(s, 1.)).xyz, f), w, c);
         gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
         float loose = max(1. - f, c);
         a = (.2 + .1 * breath) * (1. - smoothstep(.02, .3, loose));   // seen only once they close in on the Phi; the web is drawn separately
         a *= 1. - gone;
         vec3 gold = mix(vec3(.91,.72,.29), vec3(1.,.93,.76), seed * seed), free = fract(seed * 47.) < .8 ? thin : fract(seed * 91.) < .5 ? wide : violet;
+        float other = clamp(min(at, 4. - at), 0., 1.) * step(.52, fract(seed * 29.)) * .85;   // away from the logo some threads turn cobalt and violet
+        gold = mix(gold, fract(seed * 91.) < .6 ? wide * 1.5 : violet * 1.25, other); 
+        float n1 = max(0., 1. - abs(at - 1.)), n2 = max(0., 1. - abs(at - 2.)), n3 = max(0., 1. - abs(at - 3.));
+        a *= 1. + (dense - 1.) * n1 + .5 * n2 + 1.9 * n3;   // the twist is dense, the curtain is airy: even out their light
         col = mix(gold, free, loose);
       }`,
     fragmentShader: `varying float a; varying vec3 col;
@@ -143,7 +158,7 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
       void main(){ gl_FragColor = vec4(line, alpha * g * smoothstep(floor - soft * .3, floor + soft, gl_FragCoord.y) * clamp((1. - abs(r)) * ${(HALF + FEATHER).toFixed(2)} / ${FEATHER.toFixed(2)}, 0., 1.)); }`,
   }));
   ribbons.frustumCulled = false; ribbons.renderOrder = 4; scene.add(ribbons);
-  let hot = -1, grow = 0, drift = 0;
+  let hot = -1, grow = 0, drift = 0, at = 0; const SIDES = [0, 1, -1, 1, 0], hold = document.querySelector('.hold'), texts = story ? [...story.querySelectorAll('.step > div')] : [];
   const e3 = V(0, 0, 0), h3 = V(0, 0, 0);
   function drawLines(hx, hy, dt, zoom) {                            // hx, hy: where all lines start, in page pixels
     const far = Math.hypot(W, H) * 2;
@@ -246,6 +261,10 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     if (drag === null && !still) { vel += (.22 - vel) * .03; spin += vel * dt; }
     const pb = phiSlot.getBoundingClientRect(), mb = mapSlot.getBoundingClientRect(), ab = about.getBoundingClientRect();
     const hero = document.getElementById('top').getBoundingClientRect();
+    // the walk past the texts: 0 and 4 = the logo, 1 to 3 = the other shapes; each rests while its text is read
+    const sb = (story || works).getBoundingClientRect(), leg = story ? story.firstElementChild.offsetHeight : 1, phone = W < 821, way = !story ? 0 : clamp((H * (phone ? .7 : .5) - sb.top) / leg + .5, 0, 4), i = Math.floor(way);
+    const goalAt = still ? Math.round(way) : Math.min(4, i + clamp((way - i - .22) / .56, 0, 1)); at += (goalAt - at) * (snap || still ? 1 : 1 - Math.exp(-dt * 7)); u.at.value = at; u.dense.value = phone ? .2 : .36;
+    for (let k = 0; k < texts.length; k++) texts[k].style.opacity = clamp(2 - Math.abs(way - k - 1) * 4, 0, 1);   // one text at a time
     const targets = [
       still ? 1 : clamp(-hero.top / (hero.height - H) * 1.25, 0, 1),
       clamp((H * .6 - works.getBoundingClientRect().top) / (H * .5), 0, 1),
@@ -265,9 +284,15 @@ export function start({ canvas, phiSlot, mapSlot, works, about }) {
     renderer.setClearColor(sky.copy(dark).lerp(wash, flood * seen), 1);
 
     // Phi: breathing keeps the few-millimetre rise
-    p.copy(centre(pb)); const s = pb.height / H * vh / 2.75;
+    if (story) hold.style.opacity = clamp((sb.top / H - .45) / .4, 0, 1);   // the name leaves, the logo stays
+    const away = clamp(Math.min(at, 4 - at), 0, 1), j = Math.min(3, Math.floor(at)), side = THREE.MathUtils.lerp(SIDES[j], SIDES[j + 1], ease(at - j));
+    p.copy(centre(pb)); if (story) p.y -= Math.max(0, H - sb.top) / H * vh;    // it stays where it was when the start scrolls off
+    p.lerp(h3.set(phone ? 0 : side * .22 * vw, (phone ? .17 : 0) * vh, 0), ease(clamp(at, 0, 1)));
+    if (story) p.y += Math.max(0, H * .6 - works.getBoundingClientRect().top) * .6 / H * vh;
+    const s0 = pb.height / H * vh / 2.75, s = s0 + (Math.min(s0 * 1.08, vw * .92 / 3.3) - s0) * away;
+    if (drag === null && !still) spin += (Math.round(spin / Math.PI) * Math.PI + Math.sin(t * .35) * .45 - spin) * away * (1 - Math.exp(-dt * 2.5));   // the other shapes face the viewer
     u.formM.value.makeTranslation(p.x, p.y + (still ? 0 : (breath - .5) * .1 * s), 0)
-      .multiply(m1.makeRotationY(spin)).multiply(m1.makeScale(s, s, s));
+      .multiply(m1.makeRotationX(.22 * away)).multiply(m1.makeRotationY(spin)).multiply(m1.makeScale(s, s, s));
 
     // map: fly towards the goal
     const k = snap || still ? 1 : 1 - Math.exp(-dt * 3.4);

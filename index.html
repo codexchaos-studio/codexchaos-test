@@ -14,12 +14,12 @@
 <meta property="og:url" content="https://codexchaos.com/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="phi.jpg">
-<link rel="stylesheet" href="css/site.css?v=23">
+<link rel="stylesheet" href="css/site.css?v=24">
 <link rel="preload" href="fonts/zalando-sans-expanded-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="js/vendor/three.module.min.js">
-<link rel="modulepreload" href="js/threads.js?v=23">
+<link rel="modulepreload" href="js/threads.js?v=25">
 <link rel="modulepreload" href="js/geo.js?v=2">
-<link rel="modulepreload" href="js/content.js?v=17">
+<link rel="modulepreload" href="js/content.js?v=19">
 <noscript><style>#map { display: none; } #phi { background: url(phi.jpg) center / contain no-repeat; }</style></noscript>
 </head>
 <body>
@@ -30,6 +30,7 @@
   <nav aria-label="Main menu" data-label="menu">
     <a href="#works" data-t="works">Works</a>
     <a href="#about" data-t="about">About</a>
+    <a href="posty/" data-t="posts">Posts</a>
     <a href="#contact" data-t="contact">Contact</a>
     <button id="lang" type="button">PL</button>
     <span class="badge" style="align-self:center">TEST</span>
@@ -44,6 +45,11 @@
         <p translate="no">Immersive installations · Light · String art</p>
       </div>
     </div>
+  </section>
+  <section id="story">
+    <div class="step"><div><h2 data-t="s1h"></h2><p data-t="s1p"></p></div></div>
+    <div class="step"><div><h2 data-t="s2h"></h2><p data-t="s2p"></p></div></div>
+    <div class="step"><div><h2 data-t="s3h"></h2><p data-t="s3p"></p></div></div>
   </section>
   <section id="works" aria-labelledby="worksH">
     <div class="intro">
@@ -86,6 +92,6 @@
   </div>
 </dialog>
 <script>addEventListener('scroll', () => document.querySelector('header').classList.toggle('past', scrollY > innerHeight * 1.9), { passive: true });</script>
-<script type="module" src="js/site.js?v=26"></script>
+<script type="module" src="js/site.js?v=28"></script>
 </body>
 </html>

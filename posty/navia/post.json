@@ -1,0 +1,99 @@
+{
+ "nr": 6,
+ "data": "2027-02-06",
+ "podpis": "DECODEtheCODE",
+ "pl": {
+  "tytul": "Navia",
+  "miejsce": "Gdańsk, 2017",
+  "zajawka": "Nici zebrane w wachlarz nad konsolą didżeja.",
+  "tekst": [
+   "Nici zebrane w wachlarz nad konsolą didżeja.",
+   "Nad głowami niebieskie i fioletowe płaszczyzny, za konsolą czerwony wachlarz. Z przodu forma z wygiętych, białych pasów i nici w ciepłych kolorach.",
+   "Linie spotykają się w kilku punktach i z każdego miejsca na sali układają się inaczej."
+  ]
+ },
+ "en": {
+  "tytul": "Navia",
+  "miejsce": "Gdańsk, 2017",
+  "zajawka": "Threads gathered into a fan above the DJ desk.",
+  "tekst": [
+   "Threads gathered into a fan above the DJ desk.",
+   "Blue and violet planes overhead, a red fan behind the desk. In front, a form of bent white strips and threads in warm colours.",
+   "The lines meet at a few points and fall into a different pattern from every spot in the room."
+  ]
+ },
+ "zdjecia": [
+  {
+   "plik": "01",
+   "pl": "Cała instalacja",
+   "en": "The whole installation",
+   "fot": "Abyss",
+   "w": 2000,
+   "h": 1334
+  },
+  {
+   "plik": "02",
+   "pl": "Forma na konsoli i czerwony wachlarz",
+   "en": "The form on the desk and the red fan",
+   "fot": "",
+   "w": 2000,
+   "h": 1125
+  },
+  {
+   "plik": "03",
+   "pl": "Spojrzenie przez nici z bliska",
+   "en": "Looking through the threads up close",
+   "fot": "",
+   "w": 2000,
+   "h": 1125
+  },
+  {
+   "plik": "04",
+   "pl": "Detal: czerwony wachlarz",
+   "en": "Detail: the red fan",
+   "fot": "",
+   "w": 1200,
+   "h": 900
+  },
+  {
+   "plik": "05",
+   "pl": "Niebieskie płaszczyzny i czerwony wachlarz",
+   "en": "Blue planes and the red fan",
+   "fot": "",
+   "w": 2000,
+   "h": 1689
+  },
+  {
+   "plik": "06",
+   "pl": "Płaszczyzny nad salą",
+   "en": "Planes above the room",
+   "fot": "",
+   "w": 1480,
+   "h": 2000
+  },
+  {
+   "plik": "07",
+   "pl": "Promienie niebieskich nici",
+   "en": "Rays of blue thread",
+   "fot": "",
+   "w": 2000,
+   "h": 1778
+  },
+  {
+   "plik": "08",
+   "pl": "Detal: wygięte pasy i nici z przodu konsoli",
+   "en": "Detail: bent strips and threads on the front of the desk",
+   "fot": "",
+   "w": 2000,
+   "h": 622
+  },
+  {
+   "plik": "09",
+   "pl": "Widok z sali",
+   "en": "View from the room",
+   "fot": "Abyss",
+   "w": 2000,
+   "h": 561
+  }
+ ]
+}

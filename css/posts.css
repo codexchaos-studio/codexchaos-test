@@ -1,0 +1,24 @@
+/* the posts: a list and one page per post; the photos lead, everything else stays quiet */
+html[lang=pl] .en, html[lang=en] .pl { display: none; }
+.posts main { padding: 7rem var(--pad) 3rem; min-height: 80vh; min-height: 80svh; }
+.posts h1 { font-family: "Zalando Sans Expanded", "Zalando Sans", Arial, sans-serif; font-weight: 200; font-size: clamp(1.9rem, 4.6vw, 3.9rem); line-height: 1.08; letter-spacing: -.03em; text-wrap: balance; }
+.posts nav a[aria-current] { color: var(--gold); }
+.posts .where { color: var(--gold); }
+.posts article img, .cards img { display: block; width: 100%; height: auto; }
+.head { display: grid; gap: .7rem; margin-bottom: 2rem; }
+.first img { max-height: 86vh; object-fit: contain; object-position: left; width: auto; max-width: 100%; }
+.text { max-width: 62ch; margin: 2.4rem 0 3rem; font-size: 1.125rem; } .text p + p { margin-top: 1em; } .text .credit { color: var(--muted); font-size: 1rem; margin-top: 1.4rem; }
+.photos { display: grid; gap: 10px; } .line { display: flex; gap: 10px; align-items: flex-start; } .line figure { flex: var(--r) 1 0; }
+figcaption { color: var(--muted); font-size: .9rem; padding-top: .3rem; }
+.near { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem 3rem; margin-top: 4.5rem; } .near a { text-decoration: none; display: grid; min-height: 44px; } .near a:last-child:not(:first-child) { text-align: right; }
+.near .what { color: var(--muted); font-size: .95rem; } .near a:hover .to { color: var(--gold); }
+.cards { list-style: none; padding: 0; margin-top: 2.6rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: 3rem 1.6rem; }
+.cards a { display: grid; text-decoration: none; } .cards img { aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: .9rem; }
+.cards .name { font-family: "Zalando Sans Expanded", "Zalando Sans", Arial, sans-serif; font-weight: 200; font-size: 1.5rem; line-height: 1.2; } .cards a:hover .name { color: var(--gold); } .cards .date { color: var(--muted); font-size: .95rem; }
+html[lang=pl] .cards .en, html[lang=en] .cards .pl { display: none; }
+#big { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: #000; color: var(--text); } #big::backdrop { background: #000; }
+#big[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; } #big img { width: 100%; height: 100%; object-fit: contain; }
+#big button { min-height: 44px; padding: 0 var(--pad); } #big button:focus-visible { outline-offset: -6px; } #big button:hover { color: var(--gold); } #shut { justify-self: end; } #big .steps { margin: 0; justify-content: space-between; }
+@media (max-width: 820px) {
+  .posts main { padding-top: 5.4rem; } .line { flex-direction: column; } .line figure { flex: none; width: 100%; } .first { margin-inline: calc(var(--pad) * -1); } .first img { width: 100%; max-height: none; } .first figcaption { padding-inline: var(--pad); }
+}

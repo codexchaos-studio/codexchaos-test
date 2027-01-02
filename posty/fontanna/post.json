@@ -1,0 +1,109 @@
+{
+ "nr": 3,
+ "data": "2027-01-19",
+ "podpis": "DECODEtheCODE",
+ "pl": {
+  "tytul": "Fontanna",
+  "miejsce": "Light Move Festival, Łódź, 2018",
+  "zajawka": "Parkowa fontanna, z której zamiast wody tryska światło.",
+  "tekst": [
+   "Parkowa fontanna, z której zamiast wody tryska światło.",
+   "Nad okrągłą misą stanęła wieża z ram i nici. Na szczycie niebieski szpic, pod nim róż i pomarańcz, najniżej zieleń. Dookoła ramy z fioletem i zielenią.",
+   "Z jednego miejsca wszystkie płaszczyzny składają się w symetryczny wzór. Krok w bok i układ robi się zupełnie inny.",
+   "Nocą nici świeciły w ultrafiolecie i odbijały się w wodzie."
+  ]
+ },
+ "en": {
+  "tytul": "Fountain",
+  "miejsce": "Light Move Festival, Łódź, 2018",
+  "zajawka": "A park fountain that pours light instead of water.",
+  "tekst": [
+   "A park fountain that pours light instead of water.",
+   "A tower of frames and threads rose above the round basin. A blue spire at the top, pink and orange below it, green at the bottom. Frames of violet and green stood around it.",
+   "From one spot all the planes fall into a symmetrical pattern. One step aside and it becomes something else.",
+   "At night the threads glowed under ultraviolet light and were reflected in the water."
+  ]
+ },
+ "zdjecia": [
+  {
+   "plik": "01",
+   "pl": "Cała Fontanna nocą, wieża z nici nad okrągłą misą",
+   "en": "The whole Fountain at night, a tower of threads above the round basin",
+   "fot": "",
+   "w": 2000,
+   "h": 1125
+  },
+  {
+   "plik": "02",
+   "pl": "Widok na wprost, przez ramę z zielonymi nićmi",
+   "en": "Front view through a frame of green threads",
+   "fot": "",
+   "w": 1520,
+   "h": 2000
+  },
+  {
+   "plik": "03",
+   "pl": "Symetryczny układ zielonych i fioletowych nici",
+   "en": "Symmetrical planes of green and violet threads",
+   "fot": "",
+   "w": 2000,
+   "h": 1125
+  },
+  {
+   "plik": "04",
+   "pl": "Wieża i jej odbicie w wodzie",
+   "en": "The tower and its reflection in the water",
+   "fot": "",
+   "w": 1125,
+   "h": 2000
+  },
+  {
+   "plik": "05",
+   "pl": "Detal: skręcona płaszczyzna fioletowych i zielonych nici",
+   "en": "Detail: a twisted plane of violet and green threads",
+   "fot": "",
+   "w": 1125,
+   "h": 2000
+  },
+  {
+   "plik": "06",
+   "pl": "Wieża z bliska, niebieski szpic i różowe nici",
+   "en": "The tower up close, blue spire and pink threads",
+   "fot": "",
+   "w": 1125,
+   "h": 2000
+  },
+  {
+   "plik": "07",
+   "pl": "Ramy nad misą fontanny",
+   "en": "Frames above the fountain basin",
+   "fot": "",
+   "w": 2000,
+   "h": 1125
+  },
+  {
+   "plik": "08",
+   "pl": "Jedna z ram dookoła, w tle wieża",
+   "en": "One of the surrounding frames, the tower behind it",
+   "fot": "",
+   "w": 2000,
+   "h": 1125
+  },
+  {
+   "plik": "09",
+   "pl": "Detal: zielone i fioletowe nici",
+   "en": "Detail: green and violet threads",
+   "fot": "",
+   "w": 1125,
+   "h": 2000
+  },
+  {
+   "plik": "10",
+   "pl": "Całość z daleka, wieża i ramy po bokach",
+   "en": "The whole work from afar, the tower with frames on both sides",
+   "fot": "",
+   "w": 2000,
+   "h": 732
+  }
+ ]
+}

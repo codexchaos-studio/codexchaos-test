@@ -1,0 +1,75 @@
+{
+ "nr": 10,
+ "data": "2027-03-02",
+ "podpis": "DECODEtheCODE",
+ "pl": {
+  "tytul": "Goa Dupa, Wave 1",
+  "miejsce": "Stężnica, Bieszczady, 2016",
+  "zajawka": "Długi tunel z żagli z nici na górskiej łące.",
+  "tekst": [
+   "Długi tunel z żagli z nici na górskiej łące.",
+   "Dwa rzędy drewnianych masztów, między nimi białe i różowe nici. W dzień prawie przezroczyste, nocą widać je z daleka.",
+   "O zachodzie słońca zostają same linie na niebie."
+  ]
+ },
+ "en": {
+  "tytul": "Goa Dupa, Wave 1",
+  "miejsce": "Stężnica, Bieszczady, Poland, 2016",
+  "zajawka": "A long tunnel of thread sails on a mountain meadow.",
+  "tekst": [
+   "A long tunnel of thread sails on a mountain meadow.",
+   "Two rows of wooden masts with white and pink threads between them. Almost transparent by day, visible from afar at night.",
+   "At sunset only the lines remain against the sky."
+  ]
+ },
+ "zdjecia": [
+  {
+   "plik": "01",
+   "pl": "Cały tunel nocą",
+   "en": "The whole tunnel at night",
+   "fot": "PinkF",
+   "w": 1532,
+   "h": 1021
+  },
+  {
+   "plik": "02",
+   "pl": "Zachód słońca spod nici",
+   "en": "Sunset from under the threads",
+   "fot": "",
+   "w": 2000,
+   "h": 1500
+  },
+  {
+   "plik": "03",
+   "pl": "Wejście do tunelu w dzień",
+   "en": "The tunnel entrance by day",
+   "fot": "",
+   "w": 1920,
+   "h": 1280
+  },
+  {
+   "plik": "04",
+   "pl": "Żagle z boku",
+   "en": "The sails from the side",
+   "fot": "",
+   "w": 1331,
+   "h": 782
+  },
+  {
+   "plik": "05",
+   "pl": "Tunel pod chmurami",
+   "en": "The tunnel under the clouds",
+   "fot": "",
+   "w": 1300,
+   "h": 864
+  },
+  {
+   "plik": "06",
+   "pl": "Detal: żagle na tle nocnego nieba",
+   "en": "Detail: sails against the night sky",
+   "fot": "PinkF",
+   "w": 857,
+   "h": 571
+  }
+ ]
+}
