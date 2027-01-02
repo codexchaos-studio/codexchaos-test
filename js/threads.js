@@ -305,7 +305,7 @@ export function start({ canvas, phiSlot, mapSlot, works, about, story }) {
     if (story) hold.style.opacity = clamp((sb.top / H - .45) / .4, 0, 1);   // the name leaves, the logo stays
     const away = clamp(Math.min(at, LAST - at), 0, 1), deep = Math.max(0, 1 - Math.abs(at - 4)), j = Math.min(LAST - 1, Math.floor(at)), side = THREE.MathUtils.lerp(SIDES[j], SIDES[j + 1], ease(at - j));
     p.copy(centre(pb)); if (story) p.y -= Math.max(0, H - sb.top) / H * vh;    // it stays where it was when the start scrolls off
-    p.lerp(h3.set(phone ? 0 : side * .22 * vw, (phone ? .17 : 0) * vh, 0), ease(clamp(at, 0, 1)));
+    p.lerp(h3.set(phone ? 0 : side * .22 * vw, (phone && story?.querySelector('h2') ? .17 : 0) * vh, 0), ease(clamp(at, 0, 1)));
     if (story) p.y += Math.max(0, H * .6 - works.getBoundingClientRect().top) * .6 / H * vh;
     const s0 = pb.height / H * vh / 2.75, s = s0 + (Math.min(s0 * 1.08, vw * .92 / 3.3) - s0) * away;
     if (drag === null && !still) spin += (Math.round(spin / TAU) * TAU + Math.sin(t * .35) * (.45 - .33 * deep) - spin) * away * (1 - Math.exp(-dt * 2.5));   // the other shapes face the viewer
