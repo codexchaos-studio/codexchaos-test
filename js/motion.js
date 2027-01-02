@@ -2,7 +2,8 @@
 const { gsap, ScrollTrigger, ScrambleTextPlugin, SplitText } = window;
 const live = new Set();                                        // what is playing now, so that a change of language can finish it first
 const play = (e, tween) => { live.add(tween); tween.eventCallback('onComplete', () => { live.delete(tween); e.done?.(); }); return tween; };
-const finish = () => [...live].forEach(t => t.progress(1));
+const finish = () => { [...live].forEach(t => t.progress(1)); document.querySelectorAll('.step h2, .step p').forEach(plain); };
+const plain = e => { const cs = e.querySelectorAll('.c'); if (!cs.length) return; cs.forEach(c => { gsap.killTweensOf(c); c.textContent = c.dataset.c; }); e.textContent = e.textContent; };   // one piece of text again
 
 if (gsap && ScrollTrigger && ScrambleTextPlugin && SplitText && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   gsap.registerPlugin(ScrollTrigger, ScrambleTextPlugin, SplitText);
@@ -29,8 +30,8 @@ if (gsap && ScrollTrigger && ScrambleTextPlugin && SplitText && !matchMedia('(pr
   // ---------- headings and texts
   const tell = (e, delay = 0) => {
     if ([...live].some(t => t.owner === e)) return;
-    const text = e.textContent; let t;
-    if (e.matches('h2') && text.length < 24) t = play({}, gsap.to(e, { duration: .9, delay, ease: 'none', scrambleText: { text, chars: 'lowerCase', speed: .4, revealDelay: .15 } }));
+    plain(e); const text = e.textContent; let t;
+    if (e.matches('h2') && text.length < 24) { if (e.offsetHeight < 1.5 * parseFloat(getComputedStyle(e).lineHeight)) e.style.whiteSpace = 'nowrap'; t = play({ done: () => { e.style.whiteSpace = ''; } }, gsap.to(e, { duration: .9, delay, ease: 'none', scrambleText: { text, chars: 'lowerCase', speed: .4, revealDelay: .15 } })); }
     else { const s = SplitText.create(e, { type: 'lines', mask: 'lines' }); t = play({ done: () => s.revert() }, gsap.from(s.lines, { yPercent: 110, duration: .9, delay, ease: 'power3.out', stagger: .09 })); }
     t.owner = e;
   };
@@ -38,6 +39,23 @@ if (gsap && ScrollTrigger && ScrambleTextPlugin && SplitText && !matchMedia('(pr
     const go = () => { tell(step.querySelector('h2')); tell(step.querySelector('p'), .15); };
     ScrollTrigger.create({ trigger: step, start: () => `top ${innerWidth < 821 ? 62 : 42}%`, end: () => `bottom ${innerWidth < 821 ? 78 : 58}%`, onEnter: go, onEnterBack: go });
   });
+  // ---------- under the pointer the letters of these texts lose and find themselves, like in the name
+  const cut = e => e.replaceChildren(...e.textContent.split(/(\s+)/).map(w => {
+    if (!w.trim()) return w;
+    const word = document.createElement('span'); word.style.whiteSpace = 'nowrap';
+    word.append(...[...w].map(x => { const c = document.createElement('span'); c.className = 'c'; c.textContent = c.dataset.c = x; return c; })); return word;
+  }));
+  const stir = (c, delay = 0) => {
+    if (!c || c.busy) return; c.busy = true; const x = c.dataset.c;
+    gsap.set(c, { display: 'inline-block', width: c.getBoundingClientRect().width, textAlign: 'center' });
+    gsap.to(c, { duration: .6, delay, ease: 'none', scrambleText: { text: x, chars: /[iljtfr.,;:'|!()-]/.test(x) ? 'iltj/|' : x === x.toUpperCase() ? 'CODEXHA+' : 'codexhasne', speed: .32 }, onComplete() { c.busy = false; c.textContent = x; gsap.set(c, { clearProps: 'all' }); } });
+  };
+  document.querySelectorAll('.step > div').forEach(box => box.addEventListener('pointermove', ev => {
+    const e = ev.target.closest('h2, p'); if (!e || [...live].some(t => t.owner === e)) return;
+    if (!e.querySelector('.c')) cut(e);
+    const c = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.c'); if (!c || c === box.last) return; box.last = c;
+    stir(c); if (e.matches('p')) { stir(c.previousElementSibling, .06); stir(c.nextElementSibling, .06); }   // small letters answer in threes, to be seen
+  }));
   ScrollTrigger.create({ trigger: '#worksH', start: 'top 88%', once: true, onEnter: () => tell(document.getElementById('worksH')) });
 
   // ---------- the round pictures gather on both sides of the map, from the edges inwards
