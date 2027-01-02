@@ -199,7 +199,7 @@ export const T = {
     works: 'Works', about: 'About', posts: 'Posts', contact: 'Contact', menu: 'Main menu', skip: 'Skip to works',
     poland: 'Poland', world: 'Back to the world',
     // the three texts beside the changing logo: PLACEHOLDERS until Marta sends hers (not for the real site)
-    s1h: 'Text 1', s1p: 'Placeholder for the first description.', s2h: 'Text 2', s2p: 'Placeholder for the second description.', s3h: 'Text 3', s3p: 'Placeholder for the third description.',
+    s1h: 'Text 1', s1p: 'Placeholder for the first description.', s2h: 'Text 2', s2p: 'Placeholder for the second description.', s3h: 'Text 3', s3p: 'Placeholder for the third description.', s4h: 'Text 4', s4p: 'Placeholder for the fourth description.', s5h: 'Text 5', s5p: 'Placeholder for the fifth description.',
     aboutH: 'I draw in space with thread and light.',
     a1: 'I’m Marta Basandowska, an artist, scenographer and performer based in Gdańsk. On stage I’m Lilith Di. CODExCHAOS is my studio.',
     a2: 'I build large string art installations: thousands of crossing threads, brought to life by ultraviolet light and projection mapping. They take their shapes from geometry and the cosmos, and they are made to be walked into.',
@@ -213,7 +213,7 @@ export const T = {
   pl: {
     works: 'Realizacje', about: 'O mnie', posts: 'Posty', contact: 'Kontakt', menu: 'Menu główne', skip: 'Przejdź do realizacji',
     poland: 'Polska', world: 'Wróć do świata',
-    s1h: 'Opis 1', s1p: 'Miejsce na pierwszy opis.', s2h: 'Opis 2', s2p: 'Miejsce na drugi opis.', s3h: 'Opis 3', s3p: 'Miejsce na trzeci opis.',
+    s1h: 'Opis 1', s1p: 'Miejsce na pierwszy opis.', s2h: 'Opis 2', s2p: 'Miejsce na drugi opis.', s3h: 'Opis 3', s3p: 'Miejsce na trzeci opis.', s4h: 'Opis 4', s4p: 'Miejsce na czwarty opis.', s5h: 'Opis 5', s5p: 'Miejsce na piąty opis.',
     aboutH: 'Rysuję w przestrzeni nicią i światłem.',
     a1: 'Nazywam się Marta Basandowska. Jestem artystką, scenografką i performerką z Gdańska, na scenie występuję jako Lilith Di. CODExCHAOS to moje studio.',
     a2: 'Tworzę wielkoformatowe instalacje string art: tysiące krzyżujących się nici, które ożywają w świetle ultrafioletowym i mappingu. Ich kształty biorą się z geometrii i kosmosu, a powstają po to, żeby do nich wejść.',

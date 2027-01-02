@@ -1,4 +1,4 @@
-import { WORKS, PLACES, T } from './content.js?v=19';
+import { WORKS, PLACES, T } from './content.js?v=20';
 const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 let lang = 'en'; try { lang = localStorage.getItem('lang') === 'pl' ? 'pl' : 'en'; } catch {}
@@ -6,11 +6,12 @@ const thumb = p => Object.assign(el('img'), { src: `photos/${p.f}-s.webp`, alt: 
 let level = 'world', stage = null, open = -1;
 
 // ---------- the list (one round picture per place) and the points on the map
-const list = $('#list'), labels = $('#labels'), marks = [], shadow = $('#shade');
-for (const [id, place] of Object.entries(PLACES)) {
+const places = Object.entries(PLACES), half = Math.ceil(places.length / 2), west = places.map(([, p]) => p).sort((a, b) => a.at[0] - b.at[0]).slice(0, half);   // the western half stands left of the map, the eastern half right
+const labels = $('#labels'), marks = [], shadow = $('#shade');
+for (const [id, place] of places.sort(([, a], [, b]) => b.at[1] - a.at[1])) {   // from north to south
   const mine = WORKS.map((w, i) => [w, i]).filter(([w]) => w.p === id), lead = mine.find(([w]) => w.photos[0])[0];
   const b = el('button', 'row'), li = el('li'); b.append(thumb(lead.photos[0]), el('span', 'name'));
-  b.onclick = () => show(mine[0][1]); hover(b, id); place.row = b; li.append(b); list.append(li);
+  b.onclick = () => show(mine[0][1]); hover(b, id); place.row = b; li.append(b); $(west.includes(place) ? '#west' : '#east').append(li);
   const m = el('button', 'mark'); m.onclick = e => touch ? tap(e) : show(mine[0][1]); m.tabIndex = -1;
   labels.append(m);
   marks.push({ e: m, id, at: place.at, level: place.pl_ ? 'poland' : 'world', place });
@@ -57,7 +58,7 @@ function gather(id, pin) {
   if (swarm?.id === id) return; fold();
   const mine = WORKS.map((w, i) => [w, i]).filter(([w]) => w.p === id), size = innerWidth < 821 ? 46 : mine.length > 8 ? 44 : 62;
   const box = el('div', 'swarm'), row = PLACES[id].row, r = row.firstChild.getBoundingClientRect(), b = map.getBoundingClientRect();
-  const from = `translate(${r.left + r.width / 2 - b.left - pin[0]}px,${r.top + r.height / 2 - b.top - pin[1]}px) scale(${r.width / size})`, spots = seats(mine.length, pin, size, pin[1] < 270 && Math.abs(PLACES[id].at[0] - 18.65) < 2);   // right under the Phi the first picture goes below the point
+  const from = `translate(${r.left + r.width / 2 - b.left - pin[0]}px,${r.top + r.height / 2 - b.top - pin[1]}px) scale(${r.width / size})`, spots = seats(mine.length, pin, size, pin[1] < map.clientHeight * .62 && Math.abs(PLACES[id].at[0] - 18.65) < 2);   // right under the Phi the first picture goes below the point
   box.style.setProperty('--size', size + 'px'); box.style.transform = `translate(${pin[0]}px,${pin[1]}px)`;
   const pics = mine.map(([w, i], k) => {
     const f = el('button', 'fly'); f.append(w.photos[0] ? thumb(w.photos[0]) : el('span', 'none', w[lang].name)); f.tabIndex = -1; f.setAttribute('aria-label', w[lang].name);
@@ -172,7 +173,7 @@ $('#copy').onclick = async e => {
 
 speak(lang); go('world');
 try {
-  const { start } = await import('./threads.js?v=25');
+  const { start } = await import('./threads.js?v=26');
   stage = start({ canvas: $('#stage'), phiSlot: $('#phi'), mapSlot: map, works, about: $('#about'), story: $('#story') });
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('webgl')));   // after the first picture is drawn
   stage.onFrame = ({ ready, zoom, shade, project }) => {
@@ -189,3 +190,6 @@ try {
   };
 } catch (err) { document.documentElement.classList.add('no3d'); console.warn('3D view unavailable, showing the list only', err); }
 route();
+
+// ---------- the name and the line under it breathe: a soft wave of weight and light runs through the letters
+document.querySelectorAll('.hold .ch').forEach((c, i) => c.style.setProperty('--i', i));

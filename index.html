@@ -14,12 +14,12 @@
 <meta property="og:url" content="https://codexchaos.com/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="phi.jpg">
-<link rel="stylesheet" href="css/site.css?v=24">
+<link rel="stylesheet" href="css/site.css?v=25">
 <link rel="preload" href="fonts/zalando-sans-expanded-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="js/vendor/three.module.min.js">
-<link rel="modulepreload" href="js/threads.js?v=25">
+<link rel="modulepreload" href="js/threads.js?v=26">
 <link rel="modulepreload" href="js/geo.js?v=2">
-<link rel="modulepreload" href="js/content.js?v=19">
+<link rel="modulepreload" href="js/content.js?v=20">
 <noscript><style>#map { display: none; } #phi { background: url(phi.jpg) center / contain no-repeat; }</style></noscript>
 </head>
 <body>
@@ -39,24 +39,27 @@
 <main>
   <section id="top">
     <div class="hold">
-      <h1 class="title" translate="no" aria-label="CODExCHAOS"><span class="l">C<span class="sign theta"><i></i>O</span>DE</span><span class="x">x</span><span class="r">CHA<span class="sign phi"><i></i>O</span>S</span></h1>
+      <h1 class="title" translate="no" aria-label="CODExCHAOS"><span class="l"><span class="ch">C</span><span class="ch sign theta"><i></i>O</span><span class="ch">D</span><span class="ch">E</span></span><span class="x ch">x</span><span class="r"><span class="ch">C</span><span class="ch">H</span><span class="ch">A</span><span class="ch sign phi"><i></i>O</span><span class="ch">S</span></span></h1>
+      <p class="under" translate="no"><span class="ch">Immersive</span> <span class="ch">installations</span> · <span class="ch">Light</span> · <span class="ch">String</span> <span class="ch">art</span></p>
       <div id="phi" role="img" data-label="phi" aria-label="Golden Φ woven from threads. Drag to turn it."></div>
-      <div class="under">
-        <p translate="no">Immersive installations · Light · String art</p>
-      </div>
     </div>
   </section>
   <section id="story">
     <div class="step"><div><h2 data-t="s1h"></h2><p data-t="s1p"></p></div></div>
     <div class="step"><div><h2 data-t="s2h"></h2><p data-t="s2p"></p></div></div>
     <div class="step"><div><h2 data-t="s3h"></h2><p data-t="s3p"></p></div></div>
+    <div class="step"><div><h2 data-t="s4h"></h2><p data-t="s4p"></p></div></div>
+    <div class="step"><div><h2 data-t="s5h"></h2><p data-t="s5p"></p></div></div>
   </section>
   <section id="works" aria-labelledby="worksH">
     <div class="intro">
       <h2 id="worksH" data-t="works">Works</h2>
     </div>
+    <div id="atlas">
+    <ul class="side" id="west"></ul>
     <div id="map"><div id="labels"><div id="shade"></div></div><button id="world" type="button" data-t="world" hidden>Back to the world</button></div>
-    <ul id="list"></ul>
+    <ul class="side" id="east"></ul>
+    </div>
   </section>
   <section id="about" aria-labelledby="aboutH">
     <h2 id="aboutH" data-t="aboutH">I draw in space with thread and light.</h2>
@@ -92,6 +95,6 @@
   </div>
 </dialog>
 <script>addEventListener('scroll', () => document.querySelector('header').classList.toggle('past', scrollY > innerHeight * 1.9), { passive: true });</script>
-<script type="module" src="js/site.js?v=28"></script>
+<script type="module" src="js/site.js?v=29"></script>
 </body>
 </html>
