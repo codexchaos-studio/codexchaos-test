@@ -1,7 +1,7 @@
 // A web of threads under moving light (after Marta's installation) -> Phi -> map of works -> the web again.
 import * as THREE from './vendor/three.module.min.js';
 import { LAND, POLAND, COUNTRIES } from './geo.js?v=2';
-import { WORKS, PLACES, WEB, LINE } from './content.js?v=21';
+import { WORKS, PLACES, WEB, LINE } from './content.js?v=22';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);

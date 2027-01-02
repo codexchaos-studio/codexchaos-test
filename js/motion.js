@@ -48,7 +48,7 @@ if (gsap && ScrollTrigger && ScrambleTextPlugin && SplitText && !matchMedia('(pr
   const stir = (c, delay = 0) => {
     if (!c || c.busy) return; c.busy = true; const x = c.dataset.c;
     gsap.set(c, { display: 'inline-block', width: c.getBoundingClientRect().width, textAlign: 'center' });
-    gsap.to(c, { duration: .6, delay, ease: 'none', scrambleText: { text: x, chars: /[iljtfr.,;:'|!()-]/.test(x) ? 'iltj/|' : x === x.toUpperCase() ? 'CODEXHA+' : 'codexhasne', speed: .32 }, onComplete() { c.busy = false; c.textContent = x; gsap.set(c, { clearProps: 'all' }); } });
+    gsap.to(c, { duration: .6, delay, ease: 'none', scrambleText: { text: x, chars: /[iljłtfr.,;:'|!()-]/.test(x) ? 'iltj/|' : x === x.toUpperCase() ? 'CODEXHA+' : 'codexhasne', speed: .32 }, onComplete() { c.busy = false; c.textContent = x; gsap.set(c, { clearProps: 'all' }); } });
   };
   document.querySelectorAll('.step > div').forEach(box => box.addEventListener('pointermove', ev => {
     const e = ev.target.closest('h2, p'); if (!e || [...live].some(t => t.owner === e)) return;
