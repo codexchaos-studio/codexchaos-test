@@ -100,6 +100,8 @@ export function start({ canvas, phiSlot, mapSlot, works, about, story }) {
         float f = st(toForm), c = st(toChaos);
         vec3 w = sway(position, time, narrow, slide);
         vec3 s = form; ${[...shapes.keys()].map(i => `s = mix(s, shape${i + 1}, st(clamp(at - ${i}., 0., 1.)));`).join(' ')} s = mix(s, form, st(clamp(at - ${LAST - 1}., 0., 1.)));
+        float leg = st(fract(at)), mid = 4. * leg * (1. - leg), turn = mid * (.75 + .9 * seed);   // between two shapes each thread flies along its own arc
+        s.xz = mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * s.xz; s *= 1. + mid * .28 * sin(seed * 40.);
         float n4 = max(0., 1. - abs(at - 4.)), n5 = max(0., 1. - abs(at - 5.)), deep = s.z;
         s += n5 * .07 * sin(time * vec3(.5, .62, .44) + s.zxy * 4.);   // the plexus never stands still
         vec3 p = mix(mix(w, (formM * vec4(s, 1.)).xyz, f), w, c);
@@ -173,7 +175,7 @@ export function start({ canvas, phiSlot, mapSlot, works, about, story }) {
       void main(){ gl_FragColor = vec4(line, alpha * g * smoothstep(floor - soft * .3, floor + soft, gl_FragCoord.y) * smoothstep(walls.x - 1., walls.x + soft, gl_FragCoord.x) * (1. - smoothstep(walls.y - soft, walls.y + 1., gl_FragCoord.x)) * clamp((1. - abs(r)) * ${(HALF + FEATHER).toFixed(2)} / ${FEATHER.toFixed(2)}, 0., 1.)); }`,
   }));
   ribbons.frustumCulled = false; ribbons.renderOrder = 4; scene.add(ribbons);
-  let hot = -1, grow = 0, drift = 0, at = 0; const SIDES = [0, 1, -1, 1, -1, 1, 0], hold = document.querySelector('.hold'), texts = story ? [...story.querySelectorAll('.step > div')] : [];
+  let lean = 0, hot = -1, grow = 0, drift = 0, at = 0; const SIDES = [0, 1, -1, 1, -1, 1, 0], hold = document.querySelector('.hold'), texts = story ? [...story.querySelectorAll('.step > div')] : [];
   const e3 = V(0, 0, 0), h3 = V(0, 0, 0);
   function drawLines(hx, hy, dt, zoom) {                            // hx, hy: where all lines start, in page pixels
     const far = Math.hypot(W, H) * 2;
@@ -292,6 +294,7 @@ export function start({ canvas, phiSlot, mapSlot, works, about, story }) {
       seen = .49 * (.6 - .24 * calm - .06 * ease(u.toMap.value) - .04 * ease(u.toChaos.value)) * (1 - .714 * close);
     // parallax: while the page scrolls, near threads travel faster than far ones
     if (!still) {
+      lean += (clamp((scrollY / H - drift) * .5, -.3, .3) - lean) * (1 - Math.exp(-dt * 5));   // the shape leans with the pace of scrolling
       drift += (scrollY / H - drift) * (snap ? 1 : 1 - Math.exp(-dt * 6));
       u.slide.value = drift * Math.min(1, (SCREENS - 1) / (document.documentElement.scrollHeight / H));
     }
@@ -307,7 +310,7 @@ export function start({ canvas, phiSlot, mapSlot, works, about, story }) {
     const s0 = pb.height / H * vh / 2.75, s = s0 + (Math.min(s0 * 1.08, vw * .92 / 3.3) - s0) * away;
     if (drag === null && !still) spin += (Math.round(spin / TAU) * TAU + Math.sin(t * .35) * (.45 - .33 * deep) - spin) * away * (1 - Math.exp(-dt * 2.5));   // the other shapes face the viewer
     u.formM.value.makeTranslation(p.x, p.y + (still ? 0 : (breath - .5) * .1 * s), 0)
-      .multiply(m1.makeRotationX(.22 * away * (1 - deep))).multiply(m1.makeRotationY(spin)).multiply(m1.makeRotationZ(still ? 0 : Math.sin(t * .22) * .4 * deep)).multiply(m1.makeScale(s, s, s));
+      .multiply(m1.makeRotationX(.22 * away * (1 - deep))).multiply(m1.makeRotationY(spin)).multiply(m1.makeRotationZ(still ? 0 : Math.sin(t * .22) * .4 * deep + lean * away)).multiply(m1.makeScale(s, s, s));
 
     // map: fly towards the goal
     const k = snap || still ? 1 : 1 - Math.exp(-dt * 3.4);
