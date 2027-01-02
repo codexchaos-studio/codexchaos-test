@@ -1,7 +1,7 @@
 // A web of threads under moving light (after Marta's installation) -> Phi -> map of works -> the web again.
 import * as THREE from './vendor/three.module.min.js';
 import { LAND, POLAND, COUNTRIES } from './geo.js?v=2';
-import { WORKS, PLACES, WEB, LINE } from './content.js?v=20';
+import { WORKS, PLACES, WEB, LINE } from './content.js?v=21';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -100,10 +100,11 @@ export function start({ canvas, phiSlot, mapSlot, works, about, story }) {
         float f = st(toForm), c = st(toChaos);
         vec3 w = sway(position, time, narrow, slide);
         vec3 s = form; ${[...shapes.keys()].map(i => `s = mix(s, shape${i + 1}, st(clamp(at - ${i}., 0., 1.)));`).join(' ')} s = mix(s, form, st(clamp(at - ${LAST - 1}., 0., 1.)));
-        float leg = st(fract(at)), mid = 4. * leg * (1. - leg), turn = mid * (.75 + .9 * seed);   // between two shapes each thread flies along its own arc
+        float leg = st(fract(at)), mid = 4. * leg * (1. - leg), turn = mid * (.2 + .5 * seed);   // between two shapes each thread flies along its own arc
         s.xz = mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * s.xz; s *= 1. + mid * .28 * sin(seed * 40.);
         float n4 = max(0., 1. - abs(at - 4.)), n5 = max(0., 1. - abs(at - 5.)), deep = s.z;
-        s += n5 * .07 * sin(time * vec3(.5, .62, .44) + s.zxy * 4.);   // the plexus never stands still
+        s.z *= 1. - .78 * n4 * smoothstep(.02, .3, abs(at - 4.));   // the long tunnel folds up while it turns
+        s += n5 * .03 * sin(time * vec3(.5, .62, .44) + s.zxy * 4.);   // the plexus never stands still
         vec3 p = mix(mix(w, (formM * vec4(s, 1.)).xyz, f), w, c);
         gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
         float loose = max(1. - f, c);
@@ -175,7 +176,10 @@ export function start({ canvas, phiSlot, mapSlot, works, about, story }) {
       void main(){ gl_FragColor = vec4(line, alpha * g * smoothstep(floor - soft * .3, floor + soft, gl_FragCoord.y) * smoothstep(walls.x - 1., walls.x + soft, gl_FragCoord.x) * (1. - smoothstep(walls.y - soft, walls.y + 1., gl_FragCoord.x)) * clamp((1. - abs(r)) * ${(HALF + FEATHER).toFixed(2)} / ${FEATHER.toFixed(2)}, 0., 1.)); }`,
   }));
   ribbons.frustumCulled = false; ribbons.renderOrder = 4; scene.add(ribbons);
-  let lean = 0, hot = -1, grow = 0, drift = 0, at = 0; const SIDES = [0, 1, -1, 1, -1, 1, 0], hold = document.querySelector('.hold'), texts = story ? [...story.querySelectorAll('.step > div')] : [];
+  // every change of shape is one full turn, each about another axis; at rest a shape turns slowly about its own
+  const axis = (x, y, z) => V(x, y, z).normalize(), LEGS = [axis(0, 1, 0), axis(0, 0, 1), axis(1, 0, 0), axis(1, 1, 0), axis(-1, 1, 1), axis(1, 0, 1)];
+  const OWN = [axis(0, 1, 0), axis(0, 1, 0), axis(0, 0, 1), axis(.3, .25, 1), axis(0, 0, 1), axis(0, 1, 0), axis(0, 1, 0)], turns = OWN.map(() => 0), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), wrap = a => a - TAU * Math.round(a / TAU);
+  let hot = -1, grow = 0, drift = 0, at = 0; const SIDES = [0, 1, -1, 1, -1, 1, 0], hold = document.querySelector('.hold'), texts = story ? [...story.querySelectorAll('.step > div')] : [];
   const e3 = V(0, 0, 0), h3 = V(0, 0, 0);
   function drawLines(hx, hy, dt, zoom) {                            // hx, hy: where all lines start, in page pixels
     const far = Math.hypot(W, H) * 2;
@@ -275,7 +279,7 @@ export function start({ canvas, phiSlot, mapSlot, works, about, story }) {
   function step(dt, snap) {
     const t = clock.elapsedTime, breath = .5 - .5 * Math.cos(t * TAU / 6.2);
     u.time.value = still ? 0 : t; u.breath.value = still ? .5 : breath;
-    if (drag === null && !still) { vel += (.22 - vel) * .03; spin += vel * dt; }
+    if (drag === null && !still) { vel += (.22 - vel) * .03; spin += vel * dt * clamp(1 - Math.min(at, LAST - at) * 12, 0, 1); }
     const pb = phiSlot.getBoundingClientRect(), mb = mapSlot.getBoundingClientRect(), ab = about.getBoundingClientRect();
     const hero = document.getElementById('top').getBoundingClientRect();
     // the walk past the texts: 0 and LAST = the logo, between them the other shapes; each rests while its text is read
@@ -294,7 +298,6 @@ export function start({ canvas, phiSlot, mapSlot, works, about, story }) {
       seen = .49 * (.6 - .24 * calm - .06 * ease(u.toMap.value) - .04 * ease(u.toChaos.value)) * (1 - .714 * close);
     // parallax: while the page scrolls, near threads travel faster than far ones
     if (!still) {
-      lean += (clamp((scrollY / H - drift) * .5, -.3, .3) - lean) * (1 - Math.exp(-dt * 5));   // the shape leans with the pace of scrolling
       drift += (scrollY / H - drift) * (snap ? 1 : 1 - Math.exp(-dt * 6));
       u.slide.value = drift * Math.min(1, (SCREENS - 1) / (document.documentElement.scrollHeight / H));
     }
@@ -308,9 +311,12 @@ export function start({ canvas, phiSlot, mapSlot, works, about, story }) {
     p.lerp(h3.set(phone ? 0 : side * .22 * vw, (phone && story?.querySelector('h2') ? .17 : 0) * vh, 0), ease(clamp(at, 0, 1)));
     if (story) p.y += Math.max(0, H * .6 - works.getBoundingClientRect().top) * .6 / H * vh;
     const s0 = pb.height / H * vh / 2.75, s = s0 + (Math.min(s0 * 1.08, vw * .92 / 3.3) - s0) * away;
-    if (drag === null && !still) spin += (Math.round(spin / TAU) * TAU + Math.sin(t * .35) * (.45 - .33 * deep) - spin) * away * (1 - Math.exp(-dt * 2.5));   // the other shapes face the viewer
-    u.formM.value.makeTranslation(p.x, p.y + (still ? 0 : (breath - .5) * .1 * s), 0)
-      .multiply(m1.makeRotationX(.22 * away * (1 - deep))).multiply(m1.makeRotationY(spin)).multiply(m1.makeRotationZ(still ? 0 : Math.sin(t * .22) * .4 * deep + lean * away)).multiply(m1.makeScale(s, s, s));
+    const part = ease(clamp(at - j, 0, 1)), near = Math.round(at);
+    if (!still && near > 0 && near < LAST) turns[near] = wrap(turns[near] + dt * .22 * clamp(1 - Math.abs(at - near) * 12, 0, 1));   // stands still on the way, so a turn never jumps
+    turns[0] = turns[LAST] = wrap(spin);
+    q0.setFromAxisAngle(LEGS[j], TAU * part).multiply(q1.setFromAxisAngle(OWN[j], turns[j] * (1 - part))).multiply(q1.setFromAxisAngle(OWN[j + 1], turns[j + 1] * part));
+    u.formM.value.makeTranslation(p.x, p.y + (still ? 0 : (breath - .5) * .1 * s * (1 - away)), 0)
+      .multiply(m1.makeRotationX(.22 * away * (1 - deep))).multiply(m1.makeRotationFromQuaternion(q0)).multiply(m1.makeScale(s, s, s));
 
     // map: fly towards the goal
     const k = snap || still ? 1 : 1 - Math.exp(-dt * 3.4);
