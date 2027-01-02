@@ -1,7 +1,7 @@
 // A web of threads under moving light (after Marta's installation) -> Phi -> map of works -> the web again.
 import * as THREE from './vendor/three.module.min.js';
 import { LAND, POLAND, COUNTRIES } from './geo.js?v=2';
-import { WORKS, PLACES, WEB, LINE } from './content.js?v=19';
+import { WORKS, PLACES, WEB, LINE } from './content.js?v=20';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -11,7 +11,7 @@ const GDANSK = [18.65, 54.35], K = 3.2 / 180;                 // map units per d
 const onMap = ([lon, lat], z = 0) => V(lon * K, lat * K, z);
 // view presets: centre of the picture and zoom
 const TILT = .86;                                             // the map lies back, the Phi floats above it
-const NEAR = { mx: 3.4, cn: 3.4, nl: 13, ch: 13, lt: 13, hu: 13 };   // how close the map comes: the whole country fits and the neighbouring points stay in view
+const NEAR = { mx: 3, cn: 2.6, nl: 13, ch: 13, lt: 13, hu: 13 };   // how close the map comes: the whole country fits and the neighbouring points stay in view
 const VIEWS = { world: { c: [12, 15], zoom: 1 }, poland: { c: [19.2, 52.3], zoom: 12.5 } };
 
 export function start({ canvas, phiSlot, mapSlot, works, about, story }) {
@@ -56,11 +56,24 @@ export function start({ canvas, phiSlot, mapSlot, works, about, story }) {
   const turned = (i, n, a, r, y) => V(r * Math.cos(i / n * TAU + a), y, r * Math.sin(i / n * TAU + a));
   const petal = (k, t, side) => { const a = k / 8 * TAU + .2, far = .1 + 1.3 * t, w = side * .44 * Math.sin(Math.PI * Math.pow(t, .8)); return V(far * Math.cos(a) - w * Math.sin(a), far * Math.sin(a) + w * Math.cos(a), .55 * t * t - .2 + (k % 2) * .16); };
   const rail = (x, r) => V(x * 1.65, .96 - r * .64 + .13 * Math.sin(x * 3.4 + r * .8), .36 * Math.sin(x * 4.6 + r * 1.1));
+  const plexus = (() => {                                       // loose knots in space, each tied to its nearest ones
+    let d = 77; const r = () => (d = d * 16807 % 2147483647) / 2147483647, pts = [], ties = [];
+    while (pts.length < 250) { const q = V(r() * 2 - 1, r() * 2 - 1, r() * 2 - 1); if (q.length() < 1) pts.push(q.multiply(V(1.75, 1.35, 1.1))); }
+    pts.forEach((a, i) => pts.forEach((b, j) => { if (j > i) ties.push([a.distanceTo(b) * (.8 + .5 * r()), a, b]); }));
+    return ties.sort((x, y) => x[0] - y[0]).slice(0, N).map(t => [t[1], t[2]]);
+  })();
   const shapes = [
     i => i % 7 === 6 ? [turned(i, N, 0, 1.02, i % 2 ? 1.15 : -1.15), turned(i + 7, N, 0, 1.02, i % 2 ? 1.15 : -1.15)] : [turned(i, N, 0, 1.02, 1.15), turned(i, N, i % 2 ? 2.3 : -2.3, 1.02, -1.15)],   // the twist
     i => { const k = i % 8, t = Math.floor(i / 8) / (N / 8); return [petal(k, t, 1), petal(k, (t + .42) % 1, -1)]; },   // the flower
     i => { const r = i % 10, x = i / N * 2 - 1; return r === 9 ? [rail(x, Math.floor(i / 10) % 4), rail(Math.min(1, x + 80 / N), Math.floor(i / 10) % 4)] : [rail(x, r % 3), rail(x, r % 3 + 1)]; },   // the curtain
+    i => {                                                     // the tunnel: eight hoops one behind another, crossed threads between them
+      const r = 1.12, z = h => 1.1 - h * 1.25, on = (a, h) => V(r * Math.cos(a), r * Math.sin(a), z(h));
+      if (i < 192) { const a = i % 24 / 24 * TAU, h = Math.floor(i / 24); return [on(a, h), on(a + TAU / 24, h)]; }
+      const k = i - 192, h = k % 7, a = Math.floor(k / 14) / Math.ceil((N - 192) / 14) * TAU; return [on(a, h), on(a + (Math.floor(k / 7) % 2 ? .95 : -.95), h + 1)];
+    },
+    i => plexus[i % plexus.length],                            // the plexus: chaos
   ].map(f => { const a = new Float32Array(N * 6); for (let i = 0; i < N; i++) { const [p, q] = f(i); p.toArray(a, i * 6); q.toArray(a, i * 6 + 3); } return a; });
+  const LAST = shapes.length + 1;                              // where the walk ends: the logo again
   const ids = Object.keys(PLACES);
 
   const chaos = new Float32Array(N * 6), form = new Float32Array(N * 6), seed = new Float32Array(N * 2);
@@ -79,24 +92,26 @@ export function start({ canvas, phiSlot, mapSlot, works, about, story }) {
   };
   const threads = new THREE.LineSegments(geo, new THREE.ShaderMaterial({
     uniforms: u, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
-    vertexShader: `attribute vec3 form, shape1, shape2, shape3; attribute float seed;
+    vertexShader: `attribute vec3 form, ${shapes.map((_, i) => 'shape' + (i + 1)).join(', ')}; attribute float seed;
       uniform float at, dense, toForm, toChaos, gone, time, breath, narrow, slide; uniform vec3 thin, wide, violet; uniform mat4 formM; varying float a; varying vec3 col;
       ${SWAY}
       float st(float t){ return smoothstep(0., 1., clamp(t * 1.7 - seed * .7, 0., 1.)); }
       void main(){
         float f = st(toForm), c = st(toChaos);
         vec3 w = sway(position, time, narrow, slide);
-        vec3 s = mix(form, shape1, st(clamp(at, 0., 1.))); s = mix(s, shape2, st(clamp(at - 1., 0., 1.))); s = mix(s, shape3, st(clamp(at - 2., 0., 1.))); s = mix(s, form, st(clamp(at - 3., 0., 1.)));
+        vec3 s = form; ${[...shapes.keys()].map(i => `s = mix(s, shape${i + 1}, st(clamp(at - ${i}., 0., 1.)));`).join(' ')} s = mix(s, form, st(clamp(at - ${LAST - 1}., 0., 1.)));
+        float n4 = max(0., 1. - abs(at - 4.)), n5 = max(0., 1. - abs(at - 5.)), deep = s.z;
+        s += n5 * .07 * sin(time * vec3(.5, .62, .44) + s.zxy * 4.);   // the plexus never stands still
         vec3 p = mix(mix(w, (formM * vec4(s, 1.)).xyz, f), w, c);
         gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
         float loose = max(1. - f, c);
         a = (.2 + .1 * breath) * (1. - smoothstep(.02, .3, loose));   // seen only once they close in on the Phi; the web is drawn separately
         a *= 1. - gone;
         vec3 gold = mix(vec3(.91,.72,.29), vec3(1.,.93,.76), seed * seed), free = fract(seed * 47.) < .8 ? thin : fract(seed * 91.) < .5 ? wide : violet;
-        float other = clamp(min(at, 4. - at), 0., 1.) * step(.52, fract(seed * 29.)) * .85;   // away from the logo some threads turn cobalt and violet
+        float other = clamp(min(at, ${LAST}. - at), 0., 1.) * step(.52, fract(seed * 29.)) * .85;   // away from the logo some threads turn cobalt and violet
         gold = mix(gold, fract(seed * 91.) < .6 ? wide * 1.5 : violet * 1.25, other); 
         float n1 = max(0., 1. - abs(at - 1.)), n2 = max(0., 1. - abs(at - 2.)), n3 = max(0., 1. - abs(at - 3.));
-        a *= 1. + (dense - 1.) * n1 + .5 * n2 + 1.9 * n3;   // the twist is dense, the curtain is airy: even out their light
+        a *= 1. + (dense - 1.) * n1 + .5 * n2 + 1.9 * n3 + n4 * (.1 + 1.6 * pow(.5 + .5 * sin(deep * 1.5 - time * 1.1), 3.)) + 1.5 * n5;   // the twist is dense, the curtain is airy: even out their light; light runs through the tunnel
         col = mix(gold, free, loose);
       }`,
     fragmentShader: `varying float a; varying vec3 col;
@@ -150,15 +165,15 @@ export function start({ canvas, phiSlot, mapSlot, works, about, story }) {
   });
   const ribGeo = new THREE.BufferGeometry(); ribGeo.setIndex(idx);
   for (const [n, a, k] of [['position', ribbon, 3], ['rim', rim, 1], ['glow', glow, 1]]) ribGeo.setAttribute(n, new THREE.BufferAttribute(a, k));
-  const HALF = innerWidth < 821 ? .35 : .5, FEATHER = .7, ribU = { line: { value: new THREE.Color().setStyle(LINE, THREE.LinearSRGBColorSpace) }, alpha: { value: 0 }, floor: { value: 0 }, soft: { value: 34 } };   // half the width and the soft edge, in CSS pixels
+  const HALF = innerWidth < 821 ? .35 : .5, FEATHER = .7, ribU = { line: { value: new THREE.Color().setStyle(LINE, THREE.LinearSRGBColorSpace) }, alpha: { value: 0 }, floor: { value: 0 }, soft: { value: 34 }, walls: { value: new THREE.Vector2(0, 1e5) } };   // half the width and the soft edge, in CSS pixels
   const ribbons = new THREE.Mesh(ribGeo, new THREE.ShaderMaterial({
     uniforms: ribU, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
     vertexShader: `attribute float rim, glow; varying float r, g; void main(){ r = rim; g = glow; gl_Position = vec4(position.xy, 0., 1.); }`,
-    fragmentShader: `uniform vec3 line; uniform float alpha, floor, soft; varying float r, g;
-      void main(){ gl_FragColor = vec4(line, alpha * g * smoothstep(floor - soft * .3, floor + soft, gl_FragCoord.y) * clamp((1. - abs(r)) * ${(HALF + FEATHER).toFixed(2)} / ${FEATHER.toFixed(2)}, 0., 1.)); }`,
+    fragmentShader: `uniform vec3 line; uniform float alpha, floor, soft; uniform vec2 walls; varying float r, g;
+      void main(){ gl_FragColor = vec4(line, alpha * g * smoothstep(floor - soft * .3, floor + soft, gl_FragCoord.y) * smoothstep(walls.x - 1., walls.x + soft, gl_FragCoord.x) * (1. - smoothstep(walls.y - soft, walls.y + 1., gl_FragCoord.x)) * clamp((1. - abs(r)) * ${(HALF + FEATHER).toFixed(2)} / ${FEATHER.toFixed(2)}, 0., 1.)); }`,
   }));
   ribbons.frustumCulled = false; ribbons.renderOrder = 4; scene.add(ribbons);
-  let hot = -1, grow = 0, drift = 0, at = 0; const SIDES = [0, 1, -1, 1, 0], hold = document.querySelector('.hold'), texts = story ? [...story.querySelectorAll('.step > div')] : [];
+  let hot = -1, grow = 0, drift = 0, at = 0; const SIDES = [0, 1, -1, 1, -1, 1, 0], hold = document.querySelector('.hold'), texts = story ? [...story.querySelectorAll('.step > div')] : [];
   const e3 = V(0, 0, 0), h3 = V(0, 0, 0);
   function drawLines(hx, hy, dt, zoom) {                            // hx, hy: where all lines start, in page pixels
     const far = Math.hypot(W, H) * 2;
@@ -209,13 +224,13 @@ export function start({ canvas, phiSlot, mapSlot, works, about, story }) {
   const mapGroup = new THREE.Group(); mapGroup.matrixAutoUpdate = false; scene.add(mapGroup);
   const land = new Float32Array(LAND.length / 2 * 3);
   for (let i = 0; i < LAND.length; i += 2) onMap([LAND[i] / 4, LAND[i + 1] / 4]).toArray(land, i / 2 * 3);
-  const landMat = new THREE.PointsMaterial({ color: 0x746c5e, size: devicePixelRatio > 1 ? 1.35 * Math.min(devicePixelRatio, 2) : 1.7, sizeAttenuation: false, transparent: true, depthTest: false });
+  const landMat = new THREE.PointsMaterial({ color: 0x746c5e, size: devicePixelRatio > 1 ? 1.55 * Math.min(devicePixelRatio, 2) : 2.1, sizeAttenuation: false, transparent: true, depthTest: false });
   const landGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(land, 3));
   const landDots = new THREE.Points(landGeo, landMat);
-  const edge = new THREE.Plane(), foot = new THREE.Plane(); renderer.localClippingEnabled = true; landMat.clippingPlanes = [edge, foot];
+  const edge = new THREE.Plane(), foot = new THREE.Plane(), left = new THREE.Plane(), right = new THREE.Plane(), SLOT = [edge, foot, left, right]; renderer.localClippingEnabled = true; landMat.clippingPlanes = SLOT;
   landDots.frustumCulled = false; mapGroup.add(landDots);
   const borders = Object.entries({ pl: [POLAND], ...COUNTRIES }).map(([id, rings]) => {
-    const mat = new THREE.LineBasicMaterial({ color: 0xb5a787, transparent: true, opacity: 0, depthTest: false, clippingPlanes: [edge, foot] });
+    const mat = new THREE.LineBasicMaterial({ color: 0xb5a787, transparent: true, opacity: 0, depthTest: false, clippingPlanes: SLOT });
     const loops = rings.map(r => {
       const a = new Float32Array(r.length / 2 * 3); for (let i = 0; i < r.length; i += 2) onMap([r[i], r[i + 1]]).toArray(a, i / 2 * 3);
       const loop = new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(a, 3)), mat); loop.frustumCulled = loop.visible = false; mapGroup.add(loop); return loop;
@@ -225,7 +240,7 @@ export function start({ canvas, phiSlot, mapSlot, works, about, story }) {
   const landOf = id => PLACES[id].pl_ ? 'pl' : PLACES[id].land; let country = '';
 
   // ---------- the small solid Phi above the map: two interlaced rings and a stem, in the proportions of the logo
-  const logo = new THREE.Group(), gold = new THREE.MeshStandardMaterial({ color: 0xffcf45, metalness: .3, roughness: .3, emissive: 0x2a1c00, transparent: true });
+  const logo = new THREE.Group(), gold = new THREE.MeshStandardMaterial({ color: 0xa87a22, metalness: .35, roughness: .42, emissive: 0x140d00, transparent: true });
   const solid = (shape, depth) => new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: 1.2, bevelThickness: 1.2, bevelSegments: 3, curveSegments: 48 }).translate(0, 0, -depth / 2), gold);
   for (const s of [-1, 1]) {
     const o = new THREE.Shape().absarc(0, 0, 47, 0, TAU); o.holes.push(new THREE.Path().absarc(0, 0, 35, 0, TAU, true));
@@ -261,9 +276,9 @@ export function start({ canvas, phiSlot, mapSlot, works, about, story }) {
     if (drag === null && !still) { vel += (.22 - vel) * .03; spin += vel * dt; }
     const pb = phiSlot.getBoundingClientRect(), mb = mapSlot.getBoundingClientRect(), ab = about.getBoundingClientRect();
     const hero = document.getElementById('top').getBoundingClientRect();
-    // the walk past the texts: 0 and 4 = the logo, 1 to 3 = the other shapes; each rests while its text is read
-    const sb = (story || works).getBoundingClientRect(), leg = story ? story.firstElementChild.offsetHeight : 1, phone = W < 821, way = !story ? 0 : clamp((H * (phone ? .7 : .5) - sb.top) / leg + .5, 0, 4), i = Math.floor(way);
-    const goalAt = still ? Math.round(way) : Math.min(4, i + clamp((way - i - .22) / .56, 0, 1)); at += (goalAt - at) * (snap || still ? 1 : 1 - Math.exp(-dt * 7)); u.at.value = at; u.dense.value = phone ? .2 : .36;
+    // the walk past the texts: 0 and LAST = the logo, between them the other shapes; each rests while its text is read
+    const sb = (story || works).getBoundingClientRect(), leg = story ? story.firstElementChild.offsetHeight : 1, phone = W < 821, way = !story ? 0 : clamp((H * (phone ? .7 : .5) - sb.top) / leg + .5, 0, LAST), i = Math.floor(way);
+    const goalAt = still ? Math.round(way) : Math.min(LAST, i + clamp((way - i - .22) / .56, 0, 1)); at += (goalAt - at) * (snap || still ? 1 : 1 - Math.exp(-dt * 7)); u.at.value = at; u.dense.value = phone ? .2 : .36;
     for (let k = 0; k < texts.length; k++) texts[k].style.opacity = clamp(2 - Math.abs(way - k - 1) * 4, 0, 1);   // one text at a time
     const targets = [
       still ? 1 : clamp(-hero.top / (hero.height - H) * 1.25, 0, 1),
@@ -285,21 +300,21 @@ export function start({ canvas, phiSlot, mapSlot, works, about, story }) {
 
     // Phi: breathing keeps the few-millimetre rise
     if (story) hold.style.opacity = clamp((sb.top / H - .45) / .4, 0, 1);   // the name leaves, the logo stays
-    const away = clamp(Math.min(at, 4 - at), 0, 1), j = Math.min(3, Math.floor(at)), side = THREE.MathUtils.lerp(SIDES[j], SIDES[j + 1], ease(at - j));
+    const away = clamp(Math.min(at, LAST - at), 0, 1), deep = Math.max(0, 1 - Math.abs(at - 4)), j = Math.min(LAST - 1, Math.floor(at)), side = THREE.MathUtils.lerp(SIDES[j], SIDES[j + 1], ease(at - j));
     p.copy(centre(pb)); if (story) p.y -= Math.max(0, H - sb.top) / H * vh;    // it stays where it was when the start scrolls off
     p.lerp(h3.set(phone ? 0 : side * .22 * vw, (phone ? .17 : 0) * vh, 0), ease(clamp(at, 0, 1)));
     if (story) p.y += Math.max(0, H * .6 - works.getBoundingClientRect().top) * .6 / H * vh;
     const s0 = pb.height / H * vh / 2.75, s = s0 + (Math.min(s0 * 1.08, vw * .92 / 3.3) - s0) * away;
-    if (drag === null && !still) spin += (Math.round(spin / Math.PI) * Math.PI + Math.sin(t * .35) * .45 - spin) * away * (1 - Math.exp(-dt * 2.5));   // the other shapes face the viewer
+    if (drag === null && !still) spin += (Math.round(spin / TAU) * TAU + Math.sin(t * .35) * (.45 - .33 * deep) - spin) * away * (1 - Math.exp(-dt * 2.5));   // the other shapes face the viewer
     u.formM.value.makeTranslation(p.x, p.y + (still ? 0 : (breath - .5) * .1 * s), 0)
-      .multiply(m1.makeRotationX(.22 * away)).multiply(m1.makeRotationY(spin)).multiply(m1.makeScale(s, s, s));
+      .multiply(m1.makeRotationX(.22 * away * (1 - deep))).multiply(m1.makeRotationY(spin)).multiply(m1.makeRotationZ(still ? 0 : Math.sin(t * .22) * .4 * deep)).multiply(m1.makeScale(s, s, s));
 
     // map: fly towards the goal
     const k = snap || still ? 1 : 1 - Math.exp(-dt * 3.4);
     view.z += (Math.log(goal.zoom) - view.z) * k;
     // from the top of the slot: air, the small Phi, air, then the map
-    const small = W < 821, tall = small ? 58 : clamp(mb.height * .19, 74, 90), top = small ? 20 : 40, room = top + tall + (small ? 40 : 54), below = mb.height - room;
-    p.copy(centre(mb)); p.y -= room / 2 / H * vh; const zoom = Math.exp(view.z), fit = Math.min(mb.width / W * vw / 4.5, below / H * vh / 1.66) * zoom;
+    const small = W < 821, tall = small ? 42 : clamp(mb.height * .09, 46, 58), top = small ? 18 : 12, room = top + tall + (small ? 40 : 62), below = mb.height - room;
+    p.copy(centre(mb)); p.y -= room / 2 / H * vh; const zoom = Math.exp(view.z), fit = Math.min(mb.width / W * vw / 4.3, below / H * vh / 1.66) * zoom;
     if (goal.pin) {                                           // zoom around the pointer: the place stays under it
       const X = ((goal.pin[0] + mb.left) / W - .5) * vw, Y = (.5 - (goal.pin[1] + mb.top) / H) * vh, tilt = Math.sin(TILT);
       const dy = (Y - p.y) / (Math.cos(TILT) - Y * tilt / 8), dx = X * (1 + tilt * dy / 8) - p.x;
@@ -307,7 +322,9 @@ export function start({ canvas, phiSlot, mapSlot, works, about, story }) {
     } else { view.x += (goal.c[0] - view.x) * k; view.y += (goal.c[1] - view.y) * k; }
     mapM.makeTranslation(p.x, p.y, 0).multiply(m1.makeRotationX(-TILT))
       .multiply(m2.makeScale(fit, fit, fit)).multiply(m1.makeTranslation(-view.x * K, -view.y * K, 0));
-    { const Y = (.5 - mb.top / H) * vh; edge.set(h3.set(0, -8, -Y), 8 * Y).normalize(); const F = (.5 - mb.bottom / H) * vh; foot.set(h3.set(0, 8, F), -8 * F).normalize(); }   // the land stays inside its slot, above the pictures
+    { const Y = (.5 - mb.top / H) * vh; edge.set(h3.set(0, -8, -Y), 8 * Y).normalize(); const F = (.5 - mb.bottom / H) * vh; foot.set(h3.set(0, 8, F), -8 * F).normalize();
+      const A = (mb.left / W - .5) * vw, B = (mb.right / W - .5) * vw; left.set(h3.set(8, 0, A), -8 * A).normalize(); right.set(h3.set(-8, 0, -B), 8 * B).normalize(); }   // the land stays inside its slot, between the pictures
+    ribU.walls.value.set(mb.left, mb.right).multiplyScalar(renderer.getPixelRatio());
     ribU.floor.value = (H - mb.bottom) * renderer.getPixelRatio(); ribU.soft.value = 34 * renderer.getPixelRatio();
     mapGroup.matrix.copy(mapM); mapGroup.matrixWorldNeedsUpdate = true;
     // the small Phi floats above Gdansk and stays on the map when Gdansk is out of view
