@@ -8,6 +8,8 @@ T=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'; P=os.path.joi
 h=open(T+'index.html').read()
 for a,b in [('[TEST] ',''),('<meta name="robots" content="noindex, nofollow">\n',''),('    <span class="badge" style="align-self:center">TEST</span>\n','')]:
     assert h.count(a)==1,a; h=h.replace(a,b)
+if 'Miejsce na pierwszy opis' in open('js/content.js').read():   # placeholders never reach the real site: no section until Marta's texts are in
+    i,j=h.index('  <section id="story">'),h.index('  <section id="works"'); h=h[:i]+h[j:]
 if not POSTS: h=h.replace('    <a href="posty/" data-t="posts">Posts</a>\n','')
 open(P+'index.html','w').write(h)
 shutil.rmtree(P+'posty',ignore_errors=True); shutil.rmtree(P+'tools',ignore_errors=True)

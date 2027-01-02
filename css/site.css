@@ -48,6 +48,11 @@ nav a:hover, nav button:hover { color: var(--gold); }
 .no3d #phi { background: url(../phi.jpg) center / contain no-repeat; mix-blend-mode: screen; }
 .under { display: grid; justify-items: center; min-height: 3.6rem; font-size: 1.125rem; }
 
+/* between the start and the map: the logo re-strings itself beside three texts */
+.step { height: 120vh; padding: 0 var(--pad); } #story { padding-bottom: 70vh; }
+.step > div { position: sticky; top: 38vh; width: min(34rem, 40vw); } .step:nth-child(2) > div { margin-left: auto; }
+.step p { margin-top: 1.2rem; font-size: 1.125rem; }
+
 /* works: the map, and under it round pictures in rows, both on one screen */
 #works { overflow-x: clip; min-height: max(100vh, 46rem); display: flex; flex-direction: column; padding: 5rem var(--pad) 1.5rem; }
 .intro { isolation: isolate; position: relative; }
@@ -113,6 +118,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5
   header { padding-block: .3rem; } nav { gap: .85rem; font-size: .92rem; white-space: nowrap; } header .brand { display: none; } header { justify-content: flex-end; }
   .badge { margin-left: 0; }
   .title { letter-spacing: .05em; } .title .l { margin-right: -.05em; }
+  .step > div { top: 64vh; width: auto; }
   #works { padding-top: 4.4rem; min-height: 0; }
   #list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem .3rem; } .row img { width: 58px; height: 58px; } .row .name { font-size: .84rem; }
   #map { flex: none; min-height: 0; height: 50vh; margin: .8rem calc(var(--pad) * -1) 1rem; } #world { right: var(--pad); }
@@ -122,4 +128,4 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5
   #close { left: 20px; right: auto; text-shadow: 0 0 6px #000, 0 0 3px #000; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } #top { height: 100vh; } #work[open] { animation: none; } * { transition: none !important; } }
-.under, #about, .intro, #list, #contact { text-shadow: 0 0 5px #000, 0 0 10px #000, 0 0 18px #000; }   /* keeps words readable over the lit web */
+.under, .step, #about, .intro, #list, #contact { text-shadow: 0 0 5px #000, 0 0 10px #000, 0 0 18px #000; }   /* keeps words readable over the lit web */
